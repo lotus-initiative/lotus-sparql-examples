@@ -1,13 +1,16 @@
 /target/
+/all.ttl
 /examples_*.ttl
 /examples/**/*.rq
 /examples/**/*.md
 /_site/
+/.jekyll-cache/
 
 .project
 .classpath
 .settings/
 *.jar
 
+.DS_Store
 /.quarto/
 **/*.quarto_ipynb

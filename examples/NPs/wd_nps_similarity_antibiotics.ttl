@@ -1,17 +1,12 @@
 @prefix dc: <http://purl.org/dc/elements/1.1/> .
 @prefix dcterms: <http://purl.org/dc/terms/> .
-@prefix ex: <https://lotus.nprod.net/lotus-sparql-examples/NPs/> .
-@prefix idsm: <https://idsm.elixir-czech.cz/sparql/endpoint/> .
-@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix ex: <https://lotus-initiative.github.io/lotus-sparql-examples/NPs/> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
-@prefix sachem: <http://bioinfo.uochb.cas.cz/rdf/v1.0/sachem#> .
 @prefix schema: <https://schema.org/> .
 @prefix sh: <http://www.w3.org/ns/shacl#> .
 @prefix spex: <https://purl.expasy.org/sparql-examples/ontology#> .
-@prefix wdt: <http://www.wikidata.org/prop/direct/> .
-@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 
-ex:wd_nps_simillarity_antibiotics a sh:SPARQLExecutable , sh:SPARQLSelectExecutable ;
+ex:wd_nps_similarity_antibiotics a sh:SPARQLExecutable , sh:SPARQLSelectExecutable ;
     rdfs:comment "Compounds structurally similar to compounds labeled as antibiotics grouped by parent taxon."@en ;
     sh:prefixes _:sparql_examples_prefixes ;
     sh:select """
@@ -46,5 +41,5 @@ ORDER BY DESC (?count)
     schema:target <https://query.wikidata.org/sparql> ;
     spex:federatesWith <https://idsm.elixir-czech.cz/sparql/endpoint/wikidata> , <https://query.wikidata.org/bigdata/namespace/wdq/sparql> ;
     dcterms:license <https://creativecommons.org/publicdomain/zero/1.0/> ;
-    schema:keywords "natural products" ;
+    schema:keywords "natural products" , "structural similarity" , "bioactivity" ;
     dc:creator "Lotus Contributors" .

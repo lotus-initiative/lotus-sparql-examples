@@ -1,24 +1,19 @@
-@prefix bd: <http://www.bigdata.com/rdf#> .
 @prefix dc: <http://purl.org/dc/elements/1.1/> .
 @prefix dcterms: <http://purl.org/dc/terms/> .
-@prefix ex: <https://lotus.nprod.net/lotus-sparql-examples/Chemicals/> .
-@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix ex: <https://lotus-initiative.github.io/lotus-sparql-examples/Chemicals/> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 @prefix schema: <https://schema.org/> .
 @prefix sh: <http://www.w3.org/ns/shacl#> .
 @prefix spex: <https://purl.expasy.org/sparql-examples/ontology#> .
-@prefix wd: <http://www.wikidata.org/entity/> .
-@prefix wdt: <http://www.wikidata.org/prop/direct/> .
-@prefix wikibase: <http://wikiba.se/ontology#> .
 
 ex:wd_chemical_classes_taxonomy a sh:SPARQLExecutable , sh:SPARQLSelectExecutable ;
     rdfs:comment "Chemical classes taxonomy."@en ;
     sh:prefixes _:sparql_examples_prefixes ;
     sh:select """
+PREFIX bd: <http://www.bigdata.com/rdf#>
 PREFIX wd: <http://www.wikidata.org/entity/>
 PREFIX wdt: <http://www.wikidata.org/prop/direct/>
 PREFIX wikibase: <http://wikiba.se/ontology#>
-PREFIX bd: <http://www.bigdata.com/rdf#>
 #title: Chemical classes taxonomy
 SELECT * WHERE {
     VALUES ?instance {

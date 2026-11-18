@@ -1,15 +1,9 @@
 @prefix dc: <http://purl.org/dc/elements/1.1/> .
 @prefix dcterms: <http://purl.org/dc/terms/> .
-@prefix ex: <https://lotus.nprod.net/lotus-sparql-examples/NPs/> .
-@prefix p: <http://www.wikidata.org/prop/> .
-@prefix pr: <http://www.wikidata.org/prop/reference/> .
-@prefix prov: <http://www.w3.org/ns/prov#> .
-@prefix ps: <http://www.wikidata.org/prop/statement/> .
-@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix ex: <https://lotus-initiative.github.io/lotus-sparql-examples/NPs/> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 @prefix schema: <https://schema.org/> .
 @prefix sh: <http://www.w3.org/ns/shacl#> .
-@prefix wdt: <http://www.wikidata.org/prop/direct/> .
 
 ex:wd_nps_source a sh:SPARQLExecutable , sh:SPARQLSelectExecutable ;
     rdfs:comment "Referenced compound-taxon pairs on Wikidata."@en ;
@@ -33,5 +27,5 @@ SELECT DISTINCT ?compound ?compound_inchikey ?taxon ?taxon_name ?reference WHERE
 """ ;
     schema:target <https://query.wikidata.org/sparql> ;
     dcterms:license <https://creativecommons.org/publicdomain/zero/1.0/> ;
-    schema:keywords "natural products" ;
+    schema:keywords "natural products" , "references" ;
     dc:creator "Lotus Contributors" .

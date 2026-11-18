@@ -1,20 +1,17 @@
 @prefix dc: <http://purl.org/dc/elements/1.1/> .
 @prefix dcterms: <http://purl.org/dc/terms/> .
-@prefix ex: <https://lotus.nprod.net/lotus-sparql-examples/Chemicals/> .
-@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix ex: <https://lotus-initiative.github.io/lotus-sparql-examples/Chemicals/> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 @prefix schema: <https://schema.org/> .
 @prefix sh: <http://www.w3.org/ns/shacl#> .
-@prefix wd: <http://www.wikidata.org/entity/> .
-@prefix wdt: <http://www.wikidata.org/prop/direct/> .
 
 ex:wd_chemical_classes_fake_smiles a sh:SPARQLExecutable , sh:SPARQLSelectExecutable ;
-    rdfs:comment "Chemical classes defined by SMARTS (fake SMILES)."@en ;
+    rdfs:comment "Chemical classes defined by fake SMILES (SMILES containing '*' wildcards)."@en ;
     sh:prefixes _:sparql_examples_prefixes ;
     sh:select """
 PREFIX wd: <http://www.wikidata.org/entity/>
 PREFIX wdt: <http://www.wikidata.org/prop/direct/>
-#title: Chemical classes defined by SMARTS
+#title: Chemical classes defined by fake SMILES
 SELECT * WHERE {
     VALUES ?instance {
         wd:Q15711994 # group of isomeric entities
@@ -28,11 +25,12 @@ SELECT * WHERE {
         wd:Q72070508 # group or class of chemical entities
         wd:Q74892521 # imprecise class of chemical entities
     }
-    ?structure wdt:P31 ?instance.
-    ?structure wdt:P8533 ?smiles.
+    ?class wdt:P31 ?instance.
+    ?class (wdt:P233|wdt:P2017) ?smiles.
+    FILTER(CONTAINS(?smiles, "*"))
 }
 """ ;
     schema:target <https://query.wikidata.org/sparql> ;
     dcterms:license <https://creativecommons.org/publicdomain/zero/1.0/> ;
-    schema:keywords "chemical classes" ;
+    schema:keywords "chemical classes" , "identifiers" ;
     dc:creator "Lotus Contributors" .

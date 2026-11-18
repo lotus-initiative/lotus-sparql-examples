@@ -1,0 +1,49 @@
+@prefix dc: <http://purl.org/dc/elements/1.1/> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix ex: <https://lotus-initiative.github.io/lotus-sparql-examples/NPs/> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix schema: <https://schema.org/> .
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+
+ex:wd_nps_missing_sister_taxa_zephyranthes a sh:SPARQLExecutable , sh:SPARQLSelectExecutable ;
+    rdfs:comment "Zephyranthes (Q191364) spp. lacking compounds from at least two species in the genus."@en ;
+    sh:prefixes _:sparql_examples_prefixes ;
+    sh:select """
+PREFIX hint: <http://www.bigdata.com/queryHints#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX wd: <http://www.wikidata.org/entity/>
+PREFIX wdt: <http://www.wikidata.org/prop/direct/>
+#title: Zephyranthes (Q191364) spp. lacking compounds from at least two species in the genus.
+SELECT DISTINCT ?compound ?compoundLabel ?taxon_with_compound ?another_taxon_with_compound ?taxon_without_compound WHERE {
+    hint:Query hint:optimizer "None" .
+    {
+        SELECT DISTINCT ?compound ?taxon_YES_1 ?taxon_YES_2 WHERE {
+            hint:Query hint:optimizer "None" .
+            VALUES ?genus { wd:Q191364 }
+            ?taxon_YES_1 wdt:P171 ?genus .
+            ?compound wdt:P703 ?taxon_YES_1 .
+            ?compound wdt:P703 ?taxon_YES_2 .
+            ?taxon_YES_2 wdt:P171 ?genus .
+            FILTER (STR(?taxon_YES_1) < STR(?taxon_YES_2))
+            VALUES ?classes {
+                wd:Q113145171
+                wd:Q59199015
+            }
+            ?compound wdt:P31 ?classes .
+        }
+    }
+    ?taxon_NO wdt:P171 wd:Q191364 .
+    FILTER (?taxon_NO != ?taxon_YES_1 && ?taxon_NO != ?taxon_YES_2)
+    FILTER NOT EXISTS { ?compound wdt:P703 ?taxon_NO . }
+    ?taxon_YES_1 wdt:P225 ?taxon_with_compound .
+    ?taxon_YES_2 wdt:P225 ?another_taxon_with_compound .
+    ?taxon_NO wdt:P225 ?taxon_without_compound .
+    ?compound rdfs:label ?compoundLabel .
+    FILTER(LANG(?compoundLabel) = "en")
+}
+LIMIT 10000
+""" ;
+    schema:target <https://query.wikidata.org/sparql> ;
+    dcterms:license <https://creativecommons.org/publicdomain/zero/1.0/> ;
+    schema:keywords "natural products" , "taxonomy" ;
+    dc:creator "Lotus Contributors" .

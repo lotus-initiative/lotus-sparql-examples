@@ -1,12 +1,9 @@
 @prefix dc: <http://purl.org/dc/elements/1.1/> .
 @prefix dcterms: <http://purl.org/dc/terms/> .
-@prefix ex: <https://lotus.nprod.net/lotus-sparql-examples/Chemicals/> .
-@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix ex: <https://lotus-initiative.github.io/lotus-sparql-examples/Maintenance/> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 @prefix schema: <https://schema.org/> .
 @prefix sh: <http://www.w3.org/ns/shacl#> .
-@prefix wd: <http://www.wikidata.org/entity/> .
-@prefix wdt: <http://www.wikidata.org/prop/direct/> .
 
 ex:wd_maintenance_chemicals_no_smiles_isomeric_no_mass a sh:SPARQLExecutable , sh:SPARQLSelectExecutable ;
     rdfs:comment "Chemicals without isomeric SMILES with InChI but no mass."@en ;
@@ -15,20 +12,18 @@ ex:wd_maintenance_chemicals_no_smiles_isomeric_no_mass a sh:SPARQLExecutable , s
 PREFIX wd: <http://www.wikidata.org/entity/>
 PREFIX wdt: <http://www.wikidata.org/prop/direct/>
 #title: Chemicals without isomeric SMILES with InChI but no mass
-SELECT ?structure ?smiles WHERE {
+SELECT ?structure ?inchi WHERE {
     VALUES ?classes {
         wd:Q113145171
         wd:Q59199015
     }
     ?structure wdt:P234 ?inchi.
     ?structure wdt:P31 ?classes.
-    OPTIONAL { ?structure wdt:P2017 ?smiles. }
-    FILTER(!(BOUND(?smiles)))
-    OPTIONAL { ?structure wdt:P2067 ?mass. }
-    FILTER(!(BOUND(?mass)))
+    FILTER NOT EXISTS { ?structure wdt:P2017 [] . }
+    FILTER NOT EXISTS { ?structure wdt:P2067 [] . }
 }
 """ ;
     schema:target <https://query.wikidata.org/sparql> ;
     dcterms:license <https://creativecommons.org/publicdomain/zero/1.0/> ;
-    schema:keywords "maintenance" , "chemicals" ;
+    schema:keywords "maintenance" , "chemicals" , "stereochemistry" , "identifiers" ;
     dc:creator "Lotus Contributors" .

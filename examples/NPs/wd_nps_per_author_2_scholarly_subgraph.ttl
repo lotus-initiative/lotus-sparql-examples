@@ -1,20 +1,12 @@
-@prefix bd: <http://www.bigdata.com/rdf#> .
 @prefix dc: <http://purl.org/dc/elements/1.1/> .
 @prefix dcterms: <http://purl.org/dc/terms/> .
-@prefix ex: <https://lotus.nprod.net/lotus-sparql-examples/NPs/> .
-@prefix p: <http://www.wikidata.org/prop/> .
-@prefix pr: <http://www.wikidata.org/prop/reference/> .
-@prefix prov: <http://www.w3.org/ns/prov#> .
-@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix ex: <https://lotus-initiative.github.io/lotus-sparql-examples/NPs/> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 @prefix schema: <https://schema.org/> .
 @prefix sh: <http://www.w3.org/ns/shacl#> .
 @prefix spex: <https://purl.expasy.org/sparql-examples/ontology#> .
-@prefix wd: <http://www.wikidata.org/entity/> .
-@prefix wdt: <http://www.wikidata.org/prop/direct/> .
-@prefix wikibase: <http://wikiba.se/ontology#> .
 
-ex:wd_nps_known_pigments a sh:SPARQLExecutable , sh:SPARQLSelectExecutable ;
+ex:wd_nps_per_author_2_scholarly_subgraph a sh:SPARQLExecutable , sh:SPARQLSelectExecutable ;
     rdfs:comment "Top 30 authors reporting the most natural products (sample of 10,000)."@en ;
     sh:prefixes _:sparql_examples_prefixes ;
     sh:select """
@@ -58,5 +50,5 @@ LIMIT 30
     schema:target <https://query.wikidata.org/sparql> ;
     spex:federatesWith <https://query-scholarly.wikidata.org/sparql> , <http://wikiba.se/ontology#label> , <http://www.bigdata.com/rdf#sample> ;
     dcterms:license <https://creativecommons.org/publicdomain/zero/1.0/> ;
-    schema:keywords "natural products" ;
+    schema:keywords "natural products" , "scholarly subgraph" , "references" ;
     dc:creator "Lotus Contributors" .

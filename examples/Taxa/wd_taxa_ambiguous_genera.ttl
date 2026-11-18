@@ -1,12 +1,9 @@
 @prefix dc: <http://purl.org/dc/elements/1.1/> .
 @prefix dcterms: <http://purl.org/dc/terms/> .
-@prefix ex: <https://lotus.nprod.net/lotus-sparql-examples/Taxa/> .
-@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix ex: <https://lotus-initiative.github.io/lotus-sparql-examples/Taxa/> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 @prefix schema: <https://schema.org/> .
 @prefix sh: <http://www.w3.org/ns/shacl#> .
-@prefix wd: <http://www.wikidata.org/entity/> .
-@prefix wdt: <http://www.wikidata.org/prop/direct/> .
 
 ex:wd_taxa_ambiguous_genera a sh:SPARQLExecutable , sh:SPARQLSelectExecutable ;
     rdfs:comment "Taxa. Generic names corresponding to more than 1 QID."@en ;
@@ -26,5 +23,5 @@ ORDER BY DESC (?count)
 """ ;
     schema:target <https://query.wikidata.org/sparql> ;
     dcterms:license <https://creativecommons.org/publicdomain/zero/1.0/> ;
-    schema:keywords "natural products" , "structural similarity" , "taxa" ;
+    schema:keywords "natural products" , "taxa" , "taxonomy" ;
     dc:creator "Lotus Contributors" .

@@ -1,3 +1,4 @@
-theme: jekyll-theme-dinky
-
 markdown: GFM
+
+title: LOTUS SPARQL examples
+description: A collection of SPARQL examples for LOTUS and natural products research on Wikidata

@@ -1,8 +1,8 @@
-# SPARQL examples
+# LOTUS SPARQL examples
 
-This repository provides a collection of SPARQL query examples in various formats, tailored for different projects linked to LOTUS with publicly available SPARQL endpoints.
+This repository provides a collection of SPARQL query examples in various formats for [LOTUS](https://lotus.naturalproducts.net/) and natural products research over publicly available SPARQL endpoints (primarily Wikidata and federated chemistry and scholarly endpoints).
 
-We continuously expand this collection to highlight diverse use cases, including:
+We continuously expand this collection across five main categories:
 
 * [Chemicals](./examples/Chemicals/)
 * [NPs](./examples/NPs/)
@@ -10,5 +10,4 @@ We continuously expand this collection to highlight diverse use cases, including
 * [Varia](./examples/Varia/)
 * [Maintenance](./examples/Maintenance/)
 
-This repository is based on the work by the [SIB Swiss Institute of Bioinformatics](https://www.sib.swiss/),
-and specifically [this repository](https://github.com/sib-swiss/sparql-examples).
+This repository uses the [SIB SPARQL Examples template](https://github.com/sib-swiss/sparql-examples-template) and [sparql-examples-utils](https://github.com/sib-swiss/sparql-examples-utils) developed by the [SIB Swiss Institute of Bioinformatics](https://www.sib.swiss/).

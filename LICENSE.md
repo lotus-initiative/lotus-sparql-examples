@@ -1,8 +1,11 @@
-All example queries are dual licensed under [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/)  and the MIT license as included below. The code arround the sparql-examples under src/ is only licensed under the MIT license included below. 
+All SPARQL query examples in `examples/` and `quarantine/` are dedicated to the public domain under the [Creative Commons Zero v1.0 Universal (CC0 1.0)](https://creativecommons.org/publicdomain/zero/1.0/) public domain dedication, matching the `dcterms:license` declarations in each `.ttl` file.
+
+The surrounding repository template, Jekyll site layouts, scripts, and GitHub Actions workflows (adapted from [`sib-swiss/sparql-examples-template`](https://github.com/sib-swiss/sparql-examples-template)) are licensed under the MIT License included below.
 
 The MIT License (MIT)
 
 Copyright (c) 2024 SIB Swiss Institute of Bioinformatics
+Copyright (c) 2025-2026 LOTUS Initiative
 
 Permission is hereby granted, free of charge, to any person obtaining a copy of
 this software and associated documentation files (the "Software"), to deal in

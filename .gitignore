@@ -3,6 +3,7 @@
 /examples_*.ttl
 /examples/**/*.rq
 /examples/**/*.md
+/examples/void-statistics*
 /_site/
 /.jekyll-cache/
 

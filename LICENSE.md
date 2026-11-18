@@ -1,4 +1,4 @@
-All SPARQL query examples in `examples/` and `quarantine/` are dedicated to the public domain under the [Creative Commons Zero v1.0 Universal (CC0 1.0)](https://creativecommons.org/publicdomain/zero/1.0/) public domain dedication, matching the `dcterms:license` declarations in each `.ttl` file.
+All SPARQL query examples in `examples/` are dedicated to the public domain under the [Creative Commons Zero v1.0 Universal (CC0 1.0)](https://creativecommons.org/publicdomain/zero/1.0/) public domain dedication, matching the `dcterms:license` declarations in each `.ttl` file.
 
 The surrounding repository template, Jekyll site layouts, scripts, and GitHub Actions workflows (adapted from [`sib-swiss/sparql-examples-template`](https://github.com/sib-swiss/sparql-examples-template)) are licensed under the MIT License included below.
 

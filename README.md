@@ -1,6 +1,6 @@
 # LOTUS SPARQL examples
 
-This repository collects SPARQL query examples used in [LOTUS](https://lotus.naturalproducts.net/) and related natural products research on Wikidata. Browse the rendered collection at [lotus-initiative.github.io/lotus-sparql-examples](https://lotus-initiative.github.io/lotus-sparql-examples/), or download the combined Turtle graph at [`all.ttl`](https://lotus-initiative.github.io/lotus-sparql-examples/all.ttl).
+This repository collects SPARQL query examples used in [LOTUS](https://lotus-initiative.github.io/lotus-explore-rs/) and related natural products research on Wikidata. Browse the rendered collection at [lotus-initiative.github.io/lotus-sparql-examples](https://lotus-initiative.github.io/lotus-sparql-examples/), or download the combined Turtle graph at [`all.ttl`](https://lotus-initiative.github.io/lotus-sparql-examples/all.ttl).
 
 Each SPARQL query is stored one query per file as Turtle (`.ttl`) in the [`examples/`](examples/) directory, organized by topic:
 
@@ -9,7 +9,6 @@ Each SPARQL query is stored one query per file as Turtle (`.ttl`) in the [`examp
 * [`examples/Taxa/`](examples/Taxa/) — taxa containing compounds and taxonomic identifiers
 * [`examples/Varia/`](examples/Varia/) — miscellaneous queries (e.g., drugs, dishes, Medline)
 * [`examples/Maintenance/`](examples/Maintenance/) — Wikidata curation and data-quality maintenance queries
-* [`quarantine/`](quarantine/) — queries using Blazegraph `WITH ... AS %...` named subqueries pending standard SPARQL parser support
 
 We use the following vocabularies to describe each query example:
 
@@ -25,18 +24,13 @@ We use the following vocabularies to describe each query example:
 The following example (`examples/NPs/wd_nps_from_qid.ttl`) retrieves compounds found in *Arabidopsis thaliana* (`wd:Q158695`) or its child taxa from Wikidata:
 
 ```turtle
-@prefix bd: <http://www.bigdata.com/rdf#> .
 @prefix dc: <http://purl.org/dc/elements/1.1/> .
 @prefix dcterms: <http://purl.org/dc/terms/> .
-@prefix ex: <https://lotus.nprod.net/lotus-sparql-examples/NPs/> .
-@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix ex: <https://lotus-initiative.github.io/lotus-sparql-examples/NPs/> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 @prefix schema: <https://schema.org/> .
 @prefix sh: <http://www.w3.org/ns/shacl#> .
 @prefix spex: <https://purl.expasy.org/sparql-examples/ontology#> .
-@prefix wd: <http://www.wikidata.org/entity/> .
-@prefix wdt: <http://www.wikidata.org/prop/direct/> .
-@prefix wikibase: <http://wikiba.se/ontology#> .
 
 ex:wd_nps_from_qid a sh:SPARQLExecutable , sh:SPARQLSelectExecutable ;
     rdfs:comment "Compounds found in Arabidopsis thaliana (Q158695) or children taxa."@en ;
@@ -61,7 +55,7 @@ LIMIT 10000
     schema:target <https://query.wikidata.org/sparql> ;
     spex:federatesWith <http://wikiba.se/ontology#label> ;
     dcterms:license <https://creativecommons.org/publicdomain/zero/1.0/> ;
-    schema:keywords "natural products" ;
+    schema:keywords "natural products" , "taxonomy" ;
     dc:creator "Lotus Contributors" .
 ```
 

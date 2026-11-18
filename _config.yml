@@ -2,3 +2,9 @@ markdown: GFM
 
 title: LOTUS SPARQL examples
 description: A collection of SPARQL examples for LOTUS and natural products research on Wikidata
+
+exclude:
+  - "*.jar"
+  - Dockerfile
+  - Gemfile
+  - Gemfile.lock

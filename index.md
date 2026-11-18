@@ -1,6 +1,6 @@
 # LOTUS SPARQL examples
 
-This repository provides a collection of SPARQL query examples in various formats for [LOTUS](https://lotus.naturalproducts.net/) and natural products research over publicly available SPARQL endpoints (primarily Wikidata and federated chemistry and scholarly endpoints).
+This repository provides a collection of SPARQL query examples in various formats for [LOTUS](https://lotus-initiative.github.io/lotus-explore-rs/) and natural products research over publicly available SPARQL endpoints (primarily Wikidata and federated chemistry and scholarly endpoints).
 
 We continuously expand this collection across five main categories:
 

@@ -22,7 +22,7 @@ SELECT ?structure ?inchi WHERE {
     FILTER NOT EXISTS { ?structure wdt:P233 [] . }
 }
 """ ;
-    schema:target <https://query.wikidata.org/sparql> ;
+    schema:target <https://query-next.wikidata.org/sparql> ;
     dcterms:license <https://creativecommons.org/publicdomain/zero/1.0/> ;
     schema:keywords "maintenance" , "chemicals" , "identifiers" ;
     dc:creator "Lotus Contributors" .

@@ -28,14 +28,14 @@ SELECT ?taxon ?taxon_name ?taxon_ncbi ?compound ?compound_inchikey ?compound_smi
   OPTIONAL { ?compound wdt:P2017 ?compound_smiles_isomeric. }
   ?statement ps:P703 ?taxon;
              prov:wasDerivedFrom/pr:P248 ?reference.
-  SERVICE <https://query-scholarly.wikidata.org/sparql> {
+  SERVICE <https://query-scholarly-next.wikidata.org/sparql> {
     ?reference wdt:P356 ?reference_doi.
   }
 }
 LIMIT 300000
 """ ;
-    schema:target <https://query.wikidata.org/sparql> ;
-    spex:federatesWith <https://query-scholarly.wikidata.org/sparql> ;
+    schema:target <https://query-next.wikidata.org/sparql> ;
+    spex:federatesWith <https://query-scholarly-next.wikidata.org/sparql> ;
     dcterms:license <https://creativecommons.org/publicdomain/zero/1.0/> ;
     schema:keywords "natural products" , "scholarly subgraph" , "identifiers" ;
     dc:creator "Lotus Contributors" .

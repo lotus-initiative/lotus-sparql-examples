@@ -31,7 +31,7 @@ SELECT ?taxon ?taxon_name ?compound ?compound_smiles (GROUP_CONCAT(DISTINCT ?mes
     ?statement ps:P703 ?taxon;
     prov:wasDerivedFrom ?ref.
     ?ref pr:P248 ?isolation_reference.
-    SERVICE <https://query-scholarly.wikidata.org/sparql> {
+    SERVICE <https://query-scholarly-next.wikidata.org/sparql> {
       ?isolation_reference wdt:P1476 ?reference_title;
       wdt:P577 ?reference_date.
     }
@@ -40,8 +40,8 @@ SELECT ?taxon ?taxon_name ?compound ?compound_smiles (GROUP_CONCAT(DISTINCT ?mes
 GROUP BY ?taxon ?taxon_name ?compound ?compound_smiles ?isolation_reference ?reference_title
 LIMIT 10000
 """ ;
-    schema:target <https://query.wikidata.org/sparql> ;
-    spex:federatesWith <https://query-scholarly.wikidata.org/sparql> ;
+    schema:target <https://query-next.wikidata.org/sparql> ;
+    spex:federatesWith <https://query-scholarly-next.wikidata.org/sparql> ;
     dcterms:license <https://creativecommons.org/publicdomain/zero/1.0/> ;
     schema:keywords "natural products" , "scholarly subgraph" , "bioactivity" ;
     dc:creator "Lotus Contributors" .

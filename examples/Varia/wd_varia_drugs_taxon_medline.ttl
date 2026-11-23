@@ -28,7 +28,7 @@ SELECT DISTINCT ?drug ?inchikey ?medlineDrugId WHERE {
     FILTER (?taxon != wd:Q15978631) # exclude drugs found in Homo sapiens
 }
 """ ;
-    schema:target <https://query.wikidata.org/sparql> ;
+    schema:target <https://query-next.wikidata.org/sparql> ;
     dcterms:license <https://creativecommons.org/publicdomain/zero/1.0/> ;
     schema:keywords "drugs" ;
     dc:creator "Lotus Contributors" .

@@ -20,7 +20,7 @@ SELECT ?taxon ?taxon_id_ott WHERE {
   ?taxon wdt:P9157 ?taxon_id_ott.
 }
 """ ;
-    schema:target <https://query.wikidata.org/sparql> ;
+    schema:target <https://query-next.wikidata.org/sparql> ;
     dcterms:license <https://creativecommons.org/publicdomain/zero/1.0/> ;
     schema:keywords "natural products" , "taxa" , "taxonomy" , "identifiers" ;
     dc:creator "Lotus Contributors" .

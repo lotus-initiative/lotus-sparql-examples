@@ -83,10 +83,6 @@ _:sparql_examples_prefixes sh:declare _:prefix_bd .
 _:prefix_bd sh:prefix "bd" ;
     sh:namespace "http://www.bigdata.com/rdf#"^^xsd:anyURI .
 
-_:sparql_examples_prefixes sh:declare _:prefix_hint .
-_:prefix_hint sh:prefix "hint" ;
-    sh:namespace "http://www.bigdata.com/queryHints#"^^xsd:anyURI .
-
 _:sparql_examples_prefixes sh:declare _:prefix_sachem .
 _:prefix_sachem sh:prefix "sachem" ;
     sh:namespace "http://bioinfo.uochb.cas.cz/rdf/v1.0/sachem#"^^xsd:anyURI .

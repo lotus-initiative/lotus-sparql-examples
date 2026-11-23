@@ -27,7 +27,7 @@ SELECT DISTINCT ?np ?npLabel (COUNT(DISTINCT ?item) AS ?count) WHERE {
 GROUP BY ?np ?npLabel
 ORDER BY DESC (?count)
 """ ;
-    schema:target <https://query.wikidata.org/sparql> ;
+    schema:target <https://query-next.wikidata.org/sparql> ;
     spex:federatesWith <http://wikiba.se/ontology#label> ;
     dcterms:license <https://creativecommons.org/publicdomain/zero/1.0/> ;
     schema:keywords "natural products" ;

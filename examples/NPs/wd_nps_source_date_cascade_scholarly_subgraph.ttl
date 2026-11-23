@@ -31,7 +31,7 @@ SELECT DISTINCT ?structure ?structureLabel ?structure_id ?structureSmiles ?taxaL
   ?statement ps:P703 ?taxa;
     prov:wasDerivedFrom ?ref.
   ?ref pr:P248 ?references.
-  SERVICE <https://query-scholarly.wikidata.org/sparql> {
+  SERVICE <https://query-scholarly-next.wikidata.org/sparql> {
     ?references wdt:P1476 ?referencesLabels;
       wdt:P356 ?references_ids;
       wdt:P577 ?art_date.
@@ -41,8 +41,8 @@ SELECT DISTINCT ?structure ?structureLabel ?structure_id ?structureSmiles ?taxaL
 }
 LIMIT 1000000
 """ ;
-    schema:target <https://query.wikidata.org/sparql> ;
-    spex:federatesWith <https://query-scholarly.wikidata.org/sparql> , <http://wikiba.se/ontology#label> ;
+    schema:target <https://query-next.wikidata.org/sparql> ;
+    spex:federatesWith <https://query-scholarly-next.wikidata.org/sparql> , <http://wikiba.se/ontology#label> ;
     dcterms:license <https://creativecommons.org/publicdomain/zero/1.0/> ;
     schema:keywords "natural products" , "scholarly subgraph" , "references" ;
     dc:creator "Lotus Contributors" .

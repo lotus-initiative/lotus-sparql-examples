@@ -40,8 +40,8 @@ body:
       label: Select the target SPARQL endpoint(s)
       description: Choose one or more SPARQL endpoints from the list, and/or use the custom field below.
       options:
-        - label: "https://query.wikidata.org/sparql"
-        - label: "https://query-scholarly.wikidata.org/sparql"
+        - label: "https://query-next.wikidata.org/sparql"
+        - label: "https://query-scholarly-next.wikidata.org/sparql"
         - label: "https://idsm.elixir-czech.cz/sparql/endpoint/wikidata"
         - label: "https://kg.earthmetabolome.org/metrin/api/"
 

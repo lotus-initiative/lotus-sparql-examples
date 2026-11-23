@@ -23,7 +23,7 @@ SELECT DISTINCT ?compound ?smiles_canonical ?formula ?taxon ?taxon_name WHERE {
     ?taxon wdt:P225 ?taxon_name.}
 }
 """ ;
-    schema:target <https://query.wikidata.org/sparql> ;
+    schema:target <https://query-next.wikidata.org/sparql> ;
     dcterms:license <https://creativecommons.org/publicdomain/zero/1.0/> ;
     schema:keywords "natural products" ;
     dc:creator "Lotus Contributors" .

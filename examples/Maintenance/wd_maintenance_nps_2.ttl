@@ -19,7 +19,7 @@ SELECT ?statement WHERE {
 }
 LIMIT 10
 """ ;
-    schema:target <https://query.wikidata.org/sparql> ;
+    schema:target <https://query-next.wikidata.org/sparql> ;
     dcterms:license <https://creativecommons.org/publicdomain/zero/1.0/> ;
     schema:keywords "maintenance" , "natural products" , "references" ;
     dc:creator "Lotus Contributors" .

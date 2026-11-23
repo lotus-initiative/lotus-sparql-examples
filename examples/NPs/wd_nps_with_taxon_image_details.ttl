@@ -41,14 +41,14 @@ SELECT ?compoundLabel ?compound ?taxon ?taxonLabel ?reference ?referenceLabel ?s
       ?kingdom rdfs:label ?kingdomLabel . FILTER (lang(?kingdomLabel) = "en")
       ?compound rdfs:label ?compoundLabel . FILTER (lang(?compoundLabel) = "en")
       ?taxon rdfs:label ?taxonLabel . FILTER (lang(?taxonLabel) = "en")
-      SERVICE <https://query-scholarly.wikidata.org/sparql> {
+      SERVICE <https://query-scholarly-next.wikidata.org/sparql> {
         ?reference rdfs:label ?referenceLabel . FILTER (lang(?referenceLabel) = "en")
       }
     }
     LIMIT 10
 """ ;
-    schema:target <https://query.wikidata.org/sparql> ;
-    spex:federatesWith <https://query-scholarly.wikidata.org/sparql> ;
+    schema:target <https://query-next.wikidata.org/sparql> ;
+    spex:federatesWith <https://query-scholarly-next.wikidata.org/sparql> ;
     dcterms:license <https://creativecommons.org/publicdomain/zero/1.0/> ;
     schema:keywords "natural products" , "scholarly subgraph" , "taxonomy" ;
     dc:creator "Lotus Contributors" .

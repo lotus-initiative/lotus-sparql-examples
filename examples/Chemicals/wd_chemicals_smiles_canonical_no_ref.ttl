@@ -19,7 +19,7 @@ SELECT * WHERE {
     ?stmt ps:P233 ?smiles_canonical.
 }
 """ ;
-    schema:target <https://query.wikidata.org/sparql> ;
+    schema:target <https://query-next.wikidata.org/sparql> ;
     dcterms:license <https://creativecommons.org/publicdomain/zero/1.0/> ;
     schema:keywords "chemicals" , "references" , "identifiers" ;
     dc:creator "Lotus Contributors" .

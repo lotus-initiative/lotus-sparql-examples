@@ -21,7 +21,7 @@ SELECT DISTINCT ?parent_taxon ?parent_taxon_name (COUNT(DISTINCT ?compound) AS ?
         VALUES ?CUTOFF {
             "0.85"^^xsd:double
         }
-        SERVICE <https://query.wikidata.org/bigdata/namespace/wdq/sparql> {
+        SERVICE <https://query-next.wikidata.org/sparql> {
             VALUES ?disease {
                 wd:Q55789782
             }
@@ -43,8 +43,8 @@ SELECT DISTINCT ?parent_taxon ?parent_taxon_name (COUNT(DISTINCT ?compound) AS ?
 GROUP BY ?parent_taxon ?parent_taxon_name
 ORDER BY DESC (?count)
 """ ;
-    schema:target <https://query.wikidata.org/sparql> ;
-    spex:federatesWith <https://idsm.elixir-czech.cz/sparql/endpoint/wikidata> , <https://query.wikidata.org/bigdata/namespace/wdq/sparql> ;
+    schema:target <https://query-next.wikidata.org/sparql> ;
+    spex:federatesWith <https://idsm.elixir-czech.cz/sparql/endpoint/wikidata> , <https://query-next.wikidata.org/sparql> ;
     dcterms:license <https://creativecommons.org/publicdomain/zero/1.0/> ;
     schema:keywords "natural products" , "structural similarity" , "bioactivity" ;
     dc:creator "Lotus Contributors" .

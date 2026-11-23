@@ -30,15 +30,15 @@ SELECT DISTINCT ?compound ?compound_inchikey ?taxon ?taxon_name ?reference ?refe
   ?statement ps:P703 ?taxon;
     (prov:wasDerivedFrom/pr:P248) ?reference;
     wikibase:rank wikibase:NormalRank.
-  SERVICE <https://query-scholarly.wikidata.org/sparql> {
+  SERVICE <https://query-scholarly-next.wikidata.org/sparql> {
     ?reference wdt:P356 ?reference_doi.
   }
   ?taxon (wdt:P171+) ?supertaxon;
     wdt:P225 ?taxon_name.
 }
 """ ;
-    schema:target <https://query.wikidata.org/sparql> ;
-    spex:federatesWith <https://query-scholarly.wikidata.org/sparql> ;
+    schema:target <https://query-next.wikidata.org/sparql> ;
+    spex:federatesWith <https://query-scholarly-next.wikidata.org/sparql> ;
     dcterms:license <https://creativecommons.org/publicdomain/zero/1.0/> ;
     schema:keywords "natural products" , "scholarly subgraph" , "taxonomy" ;
     dc:creator "Lotus Contributors" .

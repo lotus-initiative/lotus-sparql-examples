@@ -19,7 +19,7 @@ SELECT * WHERE {
     ?stmt ps:P2017 ?smiles_isomeric.
 }
 """ ;
-    schema:target <https://query.wikidata.org/sparql> ;
+    schema:target <https://query-next.wikidata.org/sparql> ;
     dcterms:license <https://creativecommons.org/publicdomain/zero/1.0/> ;
     schema:keywords "chemicals" , "stereochemistry" , "references" , "identifiers" ;
     dc:creator "Lotus Contributors" .

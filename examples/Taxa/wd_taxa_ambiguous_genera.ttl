@@ -21,7 +21,7 @@ GROUP BY ?name
 HAVING ((COUNT(?id)) > 1 )
 ORDER BY DESC (?count)
 """ ;
-    schema:target <https://query.wikidata.org/sparql> ;
+    schema:target <https://query-next.wikidata.org/sparql> ;
     dcterms:license <https://creativecommons.org/publicdomain/zero/1.0/> ;
     schema:keywords "natural products" , "taxa" , "taxonomy" ;
     dc:creator "Lotus Contributors" .

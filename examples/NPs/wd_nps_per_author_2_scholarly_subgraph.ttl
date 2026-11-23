@@ -25,9 +25,11 @@ SELECT ?authorLabel ?nationalityLabel ?rgb (COUNT(DISTINCT ?compound) AS ?count)
             {
                 SELECT DISTINCT ?compound WHERE {
                     ?compound wdt:P235 ?inchikey.
-                    SERVICE bd:sample {
-                        ?compound wdt:P703 ?taxon_with_compound.
-                        bd:serviceParam bd:sample.limit 10000 .
+                    {
+                        SELECT ?compound WHERE {
+                            ?compound wdt:P703 ?taxon_with_compound .
+                        }
+                        LIMIT 10000
                     }
                 }
             }
@@ -35,7 +37,7 @@ SELECT ?authorLabel ?nationalityLabel ?rgb (COUNT(DISTINCT ?compound) AS ?count)
             ?stmt (prov:wasDerivedFrom/pr:P248) ?art.
         }
     }
-    SERVICE <https://query-scholarly.wikidata.org/sparql> {
+    SERVICE <https://query-scholarly-next.wikidata.org/sparql> {
       ?art wdt:P50 ?author.
     }
     ?author wdt:P21 ?gender;
@@ -47,8 +49,8 @@ GROUP BY ?authorLabel ?nationalityLabel ?rgb
 ORDER BY DESC (?count)
 LIMIT 30
 """ ;
-    schema:target <https://query.wikidata.org/sparql> ;
-    spex:federatesWith <https://query-scholarly.wikidata.org/sparql> , <http://wikiba.se/ontology#label> , <http://www.bigdata.com/rdf#sample> ;
+    schema:target <https://query-next.wikidata.org/sparql> ;
+    spex:federatesWith <https://query-scholarly-next.wikidata.org/sparql> , <http://wikiba.se/ontology#label> ;
     dcterms:license <https://creativecommons.org/publicdomain/zero/1.0/> ;
     schema:keywords "natural products" , "scholarly subgraph" , "references" ;
     dc:creator "Lotus Contributors" .

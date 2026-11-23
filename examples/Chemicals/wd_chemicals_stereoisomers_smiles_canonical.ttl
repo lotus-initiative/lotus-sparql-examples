@@ -17,7 +17,7 @@ SELECT ?structure ?smiles WHERE {
     ?structure wdt:P233 ?smiles.
 }
 """ ;
-    schema:target <https://query.wikidata.org/sparql> ;
+    schema:target <https://query-next.wikidata.org/sparql> ;
     dcterms:license <https://creativecommons.org/publicdomain/zero/1.0/> ;
     schema:keywords "chemicals" , "stereochemistry" , "identifiers" ;
     dc:creator "Lotus Contributors" .

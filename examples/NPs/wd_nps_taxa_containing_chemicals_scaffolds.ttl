@@ -33,7 +33,7 @@ GROUP BY ?parent_taxon ?parent_taxon_name
 HAVING (?count > 100)
 ORDER BY DESC (?count)
 """ ;
-    schema:target <https://query.wikidata.org/sparql> ;
+    schema:target <https://query-next.wikidata.org/sparql> ;
     spex:federatesWith <https://idsm.elixir-czech.cz/sparql/endpoint/wikidata> ;
     dcterms:license <https://creativecommons.org/publicdomain/zero/1.0/> ;
     schema:keywords "chemical scaffolds" , "structural similarity" , "taxonomy" ;

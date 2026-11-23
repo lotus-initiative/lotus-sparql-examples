@@ -20,22 +20,26 @@ PREFIX wdt: <http://www.wikidata.org/prop/direct/>
 #title: Pigments found in taxa, with reference.
 # special thanks goes to User:Lmichan for updating this information!
 SELECT DISTINCT ?compound ?compoundLabel ?taxon ?taxonname ?DOI WHERE {
-    ?compound p:P703 ?P703statement;
-    ((wdt:P31*)/(wdt:P279*)) wd:Q161179.
-    ?P703statement ps:P703 ?taxon;
-    (prov:wasDerivedFrom/pr:P248) ?ref.
-    SERVICE <https://query-scholarly.wikidata.org/sparql> {
+    {
+      SELECT DISTINCT ?compound ?compoundLabel ?taxon ?taxonname ?ref WHERE {
+        ?compound p:P703 ?P703statement;
+        ((wdt:P31*)/(wdt:P279*)) wd:Q161179.
+        ?P703statement ps:P703 ?taxon;
+        (prov:wasDerivedFrom/pr:P248) ?ref.
+        ?taxon wdt:P225 ?taxonname.
+        ?compound rdfs:label ?compoundLabel.
+        FILTER((LANG(?compoundLabel)) = "en")
+      }
+    }
+    SERVICE <https://query-scholarly-next.wikidata.org/sparql> {
       ?ref wdt:P356 ?DOI.
     }
-    ?taxon wdt:P225 ?taxonname.
-    ?compound rdfs:label ?compoundLabel.
-    FILTER((LANG(?compoundLabel)) = "en")
 }
 ORDER BY (?compoundLabel)
 LIMIT 10000
 """ ;
-    schema:target <https://query.wikidata.org/sparql> ;
-    spex:federatesWith <https://query-scholarly.wikidata.org/sparql> ;
+    schema:target <https://query-next.wikidata.org/sparql> ;
+    spex:federatesWith <https://query-scholarly-next.wikidata.org/sparql> ;
     dcterms:license <https://creativecommons.org/publicdomain/zero/1.0/> ;
     schema:keywords "natural products" , "scholarly subgraph" ;
     dc:creator "Lotus Contributors" .

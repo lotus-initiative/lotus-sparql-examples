@@ -11,7 +11,6 @@ ex:wd_varia_dishes_ingredients_diversity a sh:SPARQLExecutable , sh:SPARQLSelect
     sh:prefixes _:sparql_examples_prefixes ;
     sh:select """
 PREFIX bd: <http://www.bigdata.com/rdf#>
-PREFIX hint: <http://www.bigdata.com/queryHints#>
 PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
 PREFIX wd: <http://www.wikidata.org/entity/>
 PREFIX wdt: <http://www.wikidata.org/prop/direct/>
@@ -27,11 +26,9 @@ SELECT DISTINCT ?dish ?dishLabel (COUNT(DISTINCT ?ingredient) AS ?ingredients) (
                       wd:Q746549
                       wd:Q19861951
                     }
-                    hint:Query hint:optimizer "None".
                     ?dish wdt:P31 ?approx_dish;
                     # modelling is not perfect
                     (wdt:P527+|wdt:P186+) ?ingredient.
-                    hint:Prior hint:gearing "forward".
                     SERVICE wikibase:label {
                         bd:serviceParam wikibase:language "[AUTO_LANGUAGE],mul,en".
                         ?dish rdfs:label ?dishLabel.
@@ -52,7 +49,7 @@ SELECT DISTINCT ?dish ?dishLabel (COUNT(DISTINCT ?ingredient) AS ?ingredients) (
 GROUP BY ?dish ?dishLabel
 ORDER BY DESC (?parents)
 """ ;
-    schema:target <https://query.wikidata.org/sparql> ;
+    schema:target <https://query-next.wikidata.org/sparql> ;
     spex:federatesWith <http://wikiba.se/ontology#label> ;
     dcterms:license <https://creativecommons.org/publicdomain/zero/1.0/> ;
     schema:keywords "food" ;

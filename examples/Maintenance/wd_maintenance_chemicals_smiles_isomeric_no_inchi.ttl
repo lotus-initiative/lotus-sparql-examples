@@ -12,7 +12,7 @@ ex:wd_maintenance_chemicals_smiles_isomeric_no_inchi a sh:SPARQLExecutable , sh:
 PREFIX wd: <http://www.wikidata.org/entity/>
 PREFIX wdt: <http://www.wikidata.org/prop/direct/>
 #title: Chemicals with isomeric SMILES but no InChI
-SELECT ?structure ?smiles WHERE {
+SELECT DISTINCT ?structure ?smiles WHERE {
     VALUES ?classes {
         wd:Q113145171
         wd:Q59199015

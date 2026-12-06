@@ -6,7 +6,7 @@
 @prefix sh: <http://www.w3.org/ns/shacl#> .
 
 ex:wd_maintenance_nps a sh:SPARQLExecutable , sh:SPARQLSelectExecutable ;
-    rdfs:comment "Maintenance. Referenced compound-taxon pairs on Wikidata (with P1582 and not P703)."@en ;
+    rdfs:comment "Referenced compound-taxon pairs on Wikidata (with P1582 and not P703)."@en ;
     sh:prefixes _:sparql_examples_prefixes ;
     sh:select """
 PREFIX p: <http://www.wikidata.org/prop/>
@@ -15,18 +15,20 @@ PREFIX prov: <http://www.w3.org/ns/prov#>
 PREFIX ps: <http://www.wikidata.org/prop/statement/>
 PREFIX wd: <http://www.wikidata.org/entity/>
 PREFIX wdt: <http://www.wikidata.org/prop/direct/>
-#title: Maintenance. Referenced compound-taxon pairs on Wikidata (with P1582 and not P703).
-SELECT DISTINCT (REPLACE(STR(?item), ".*Q", "Q") AS ?qid) (REPLACE(STR(?taxon), ".*Q", "Q") AS ?P703) (REPLACE(STR(?art), ".*Q", "Q") AS ?S248) WHERE {
+PREFIX wikibase: <http://wikiba.se/ontology#>
+#title: Referenced compound-taxon pairs on Wikidata (with P1582 and not P703)
+SELECT DISTINCT (STRAFTER(STR(?item), "http://www.wikidata.org/entity/") AS ?qid) (STRAFTER(STR(?taxon), "http://www.wikidata.org/entity/") AS ?P703) (STRAFTER(STR(?art), "http://www.wikidata.org/entity/") AS ?S248) WHERE {
     VALUES ?classes {
         wd:Q113145171
         wd:Q59199015
     }
-    ?item wdt:P31 ?classes.
-    {
-        ?item p:P1582 ?stmt.
-        ?stmt ps:P1582 ?taxon;
-        prov:wasDerivedFrom/pr:P248 ?art.
-    }
+    ?item wdt:P31 ?classes ;
+          p:P1582 ?stmt .
+    ?stmt ps:P1582 ?taxon ;
+          prov:wasDerivedFrom/pr:P248 ?art .
+    FILTER(isIRI(?item) && isIRI(?taxon) && isIRI(?art))
+    FILTER NOT EXISTS { ?stmt wikibase:rank wikibase:DeprecatedRank . }
+    FILTER NOT EXISTS { ?item wdt:P703 ?taxon . }
 }
 LIMIT 1000
 """ ;

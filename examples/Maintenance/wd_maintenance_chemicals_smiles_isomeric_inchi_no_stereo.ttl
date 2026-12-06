@@ -15,7 +15,7 @@ SELECT ?structure ?smiles ?inchi WHERE {
     ?structure wdt:P2017 ?smiles.
     ?structure wdt:P234 ?inchi.
     FILTER(
-        !REGEX(STR(?inchi), "/[btsmi]")
+        !REGEX(?inchi, "/[btsmi]")
     )
 }
 """ ;

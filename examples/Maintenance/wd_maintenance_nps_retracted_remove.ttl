@@ -7,7 +7,7 @@
 @prefix spex: <https://purl.expasy.org/sparql-examples/ontology#> .
 
 ex:wd_maintenance_nps_retracted_remove a sh:SPARQLExecutable , sh:SPARQLSelectExecutable ;
-    rdfs:comment "Maintenance. Remove compound-taxon statements with multiple references (one being retracted)."@en ;
+    rdfs:comment "Remove entire compound-taxon statements with multiple references (at least one retracted)."@en ;
     sh:prefixes _:sparql_examples_prefixes ;
     sh:select """
 PREFIX p: <http://www.wikidata.org/prop/>
@@ -16,29 +16,32 @@ PREFIX prov: <http://www.w3.org/ns/prov#>
 PREFIX ps: <http://www.wikidata.org/prop/statement/>
 PREFIX wd: <http://www.wikidata.org/entity/>
 PREFIX wdt: <http://www.wikidata.org/prop/direct/>
-#title: Remove compound-taxon statements with multiple references (one being retracted)
-SELECT DISTINCT 
+PREFIX wikibase: <http://wikiba.se/ontology#>
+#title: Remove entire compound-taxon statements with multiple references (at least one retracted)
+SELECT DISTINCT
   (CONCAT(
     "-STATEMENT | ",
     STRAFTER(STR(?compound), "http://www.wikidata.org/entity/"),
     "$",
-    STRAFTER(STR(?statement), CONCAT(STRAFTER(STR(?compound), "http://www.wikidata.org/entity/"), "-"))
+    STRAFTER(STR(?statement), "-")
   ) AS ?quickstatement)
 WHERE {
     ?compound p:P703 ?statement.
     ?statement ps:P703 ?taxon;
-               prov:wasDerivedFrom [
-                 pr:P248 ?reference
-               ].
-    ?compound wdt:P235 ?compound_inchikey.
-    ?taxon wdt:P225 ?taxon_name.
+               prov:wasDerivedFrom ?refNode1.
+    ?refNode1 pr:P248 ?reference.
+    FILTER NOT EXISTS { ?statement wikibase:rank wikibase:DeprecatedRank . }
+    ?compound wdt:P235 [].
+    ?taxon wdt:P225 [].
     SERVICE <https://query-scholarly-next.wikidata.org/sparql> {
         ?reference wdt:P31 wd:Q45182324.
     }
 
     # Only statements with multiple references
-    ?statement prov:wasDerivedFrom ?refNode1, ?refNode2.
-    FILTER(?refNode1 != ?refNode2)
+    FILTER EXISTS {
+      ?statement prov:wasDerivedFrom ?refNode2.
+      FILTER(?refNode2 != ?refNode1)
+    }
 }
 """ ;
     schema:target <https://query-next.wikidata.org/sparql> ;

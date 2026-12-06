@@ -6,25 +6,35 @@
 @prefix sh: <http://www.w3.org/ns/shacl#> .
 
 ex:wd_maintenance_chemicals_formula_malformed a sh:SPARQLExecutable , sh:SPARQLSelectExecutable ;
-    rdfs:comment "Chemicals with malformed chemical formula."@en ;
+    rdfs:comment "Chemicals with canonical SMILES and malformed chemical formula."@en ;
     sh:prefixes _:sparql_examples_prefixes ;
     sh:select """
+PREFIX p: <http://www.wikidata.org/prop/>
+PREFIX pq: <http://www.wikidata.org/prop/qualifier/>
+PREFIX ps: <http://www.wikidata.org/prop/statement/>
 PREFIX wd: <http://www.wikidata.org/entity/>
 PREFIX wdt: <http://www.wikidata.org/prop/direct/>
-#title: Chemicals with malformed chemical formula
+#title: Chemicals with canonical SMILES and malformed chemical formula
 SELECT DISTINCT ?structure ?formula ?smiles WHERE {
+    {
+        SELECT (CONCAT("^(", ?c, ")$") AS ?pattern) WHERE {
+            wd:P274 p:P2302 [
+                ps:P2302 wd:Q21502404 ;
+                pq:P1793 ?c
+            ] .
+        }
+    }
     VALUES ?classes {
         wd:Q113145171
         wd:Q59199015
     }
-    ?structure wdt:P274 ?formula.
-    ?structure wdt:P233 ?smiles.
-    ?structure wdt:P31 ?classes.
-    wd:P274 wdt:P1793 ?constraint.
-    FILTER(REPLACE(?formula, ?constraint, "") != "")
+    ?structure wdt:P274 ?formula ;
+               wdt:P233 ?smiles ;
+               wdt:P31 ?classes .
+    FILTER(!REGEX(?formula, ?pattern))
 }
 """ ;
     schema:target <https://query-next.wikidata.org/sparql> ;
     dcterms:license <https://creativecommons.org/publicdomain/zero/1.0/> ;
-    schema:keywords "maintenance" , "chemicals" ;
+    schema:keywords "maintenance" , "chemicals" , "identifiers" ;
     dc:creator "Lotus Contributors" .

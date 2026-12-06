@@ -11,8 +11,8 @@ ex:wd_maintenance_chemicals_inchi_no_isomeric_smiles a sh:SPARQLExecutable , sh:
     sh:select """
 PREFIX wd: <http://www.wikidata.org/entity/>
 PREFIX wdt: <http://www.wikidata.org/prop/direct/>
-#title: Chemicals with InChI but neither canonical nor isomeric SMILES.
-SELECT ?structure ?inchi WHERE {
+#title: Chemicals with InChI but neither canonical nor isomeric SMILES
+SELECT DISTINCT ?structure ?inchi WHERE {
     VALUES ?classes {
         wd:Q113145171
         wd:Q59199015
@@ -25,5 +25,5 @@ SELECT ?structure ?inchi WHERE {
 """ ;
     schema:target <https://query-next.wikidata.org/sparql> ;
     dcterms:license <https://creativecommons.org/publicdomain/zero/1.0/> ;
-    schema:keywords "maintenance" , "chemicals" , "identifiers" ;
+    schema:keywords "maintenance" , "chemicals" , "stereochemistry" , "identifiers" ;
     dc:creator "Lotus Contributors" .

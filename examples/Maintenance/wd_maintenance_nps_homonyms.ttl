@@ -6,7 +6,7 @@
 @prefix sh: <http://www.w3.org/ns/shacl#> .
 
 ex:wd_maintenance_nps_homonyms a sh:SPARQLExecutable , sh:SPARQLSelectExecutable ;
-    rdfs:comment "Maintenance. Referenced compound-taxon pairs on Wikidata (assigned to incorrect homonym)."@en ;
+    rdfs:comment "Referenced compound-taxon pairs assigned to the homonym Morus (gannet, Q1651414) instead of Morus (mulberry, Q44789)."@en ;
     sh:prefixes _:sparql_examples_prefixes ;
     sh:select """
 PREFIX p: <http://www.wikidata.org/prop/>
@@ -14,21 +14,24 @@ PREFIX pr: <http://www.wikidata.org/prop/reference/>
 PREFIX prov: <http://www.w3.org/ns/prov#>
 PREFIX ps: <http://www.wikidata.org/prop/statement/>
 PREFIX wd: <http://www.wikidata.org/entity/>
-#title: Maintenance. Referenced compound-taxon pairs on Wikidata (assigned to incorrect homonym).
-SELECT
-(REPLACE(STR(?compound), ".*Q", "Q") AS ?qid)
-(REPLACE(STR(?taxon_incorrect), ".*Q", "Q") AS ?MINUSP703) # To change manually to -P703
-(REPLACE(STR(?taxon_correct), ".*Q", "Q") AS ?P703)
-(REPLACE(STR(?reference), ".*Q", "Q") AS ?S248) WHERE {
-  VALUES ?taxon_incorrect {
-    wd:Q1651414
+PREFIX wdt: <http://www.wikidata.org/prop/direct/>
+PREFIX wikibase: <http://wikiba.se/ontology#>
+#title: Referenced compound-taxon pairs assigned to the homonym Morus (gannet, Q1651414) instead of Morus (mulberry, Q44789)
+SELECT DISTINCT
+  (STRAFTER(STR(?compound), "http://www.wikidata.org/entity/") AS ?qid)
+  (STRAFTER(STR(?taxon_incorrect), "http://www.wikidata.org/entity/") AS ?MINUSP703)
+  (STRAFTER(STR(?taxon_correct), "http://www.wikidata.org/entity/") AS ?P703)
+  (STRAFTER(STR(?reference), "http://www.wikidata.org/entity/") AS ?S248)
+WHERE {
+  VALUES (?taxon_incorrect ?taxon_correct) {
+    (wd:Q1651414 wd:Q44789) # Morus (gannet) -> Morus (mulberry)
   }
-  VALUES ?taxon_correct {
-    wd:Q44789
-  }
-  ?compound p:P703 ?statement.
-  ?statement ps:P703 ?taxon_incorrect;
-    (prov:wasDerivedFrom/pr:P248) ?reference.
+  ?compound wdt:P235 [] ;
+            p:P703 ?statement .
+  ?statement ps:P703 ?taxon_incorrect ;
+             prov:wasDerivedFrom/pr:P248 ?reference .
+  FILTER(isIRI(?compound) && isIRI(?reference))
+  FILTER NOT EXISTS { ?statement wikibase:rank wikibase:DeprecatedRank . }
 }
 """ ;
     schema:target <https://query-next.wikidata.org/sparql> ;

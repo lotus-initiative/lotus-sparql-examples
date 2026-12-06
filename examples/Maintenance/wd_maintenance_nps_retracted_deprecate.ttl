@@ -7,7 +7,7 @@
 @prefix spex: <https://purl.expasy.org/sparql-examples/ontology#> .
 
 ex:wd_maintenance_nps_retracted_deprecate a sh:SPARQLExecutable , sh:SPARQLSelectExecutable ;
-    rdfs:comment "Maintenance. Deprecate compound-taxon statements with single retracted reference."@en ;
+    rdfs:comment "Deprecate compound-taxon statements with a single retracted reference."@en ;
     sh:prefixes _:sparql_examples_prefixes ;
     sh:select """
 PREFIX p: <http://www.wikidata.org/prop/>
@@ -16,8 +16,9 @@ PREFIX prov: <http://www.w3.org/ns/prov#>
 PREFIX ps: <http://www.wikidata.org/prop/statement/>
 PREFIX wd: <http://www.wikidata.org/entity/>
 PREFIX wdt: <http://www.wikidata.org/prop/direct/>
-#title: Deprecate compound-taxon statements with single retracted reference
-SELECT DISTINCT 
+PREFIX wikibase: <http://wikiba.se/ontology#>
+#title: Deprecate compound-taxon statements with a single retracted reference
+SELECT DISTINCT
   (CONCAT(
     STRAFTER(STR(?compound), "http://www.wikidata.org/entity/"),
     " | P703 | ",
@@ -30,16 +31,17 @@ WHERE {
                prov:wasDerivedFrom [
                  pr:P248 ?reference
                ].
-    ?compound wdt:P235 ?compound_inchikey.
-    ?taxon wdt:P225 ?taxon_name.
+    FILTER NOT EXISTS { ?statement wikibase:rank wikibase:DeprecatedRank . }
+    ?compound wdt:P235 [].
+    ?taxon wdt:P225 [].
     SERVICE <https://query-scholarly-next.wikidata.org/sparql> {
         ?reference wdt:P31 wd:Q45182324.
     }
 
     # Only statements with exactly one reference
     FILTER NOT EXISTS {
-      ?statement prov:wasDerivedFrom ?refNode1, ?refNode2.
-      FILTER(?refNode1 != ?refNode2)
+      ?statement prov:wasDerivedFrom/pr:P248 ?otherRef.
+      FILTER(?otherRef != ?reference)
     }
 }
 """ ;

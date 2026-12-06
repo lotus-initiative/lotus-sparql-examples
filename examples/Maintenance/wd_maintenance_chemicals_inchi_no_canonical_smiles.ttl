@@ -12,7 +12,7 @@ ex:wd_maintenance_chemicals_inchi_no_canonical_smiles a sh:SPARQLExecutable , sh
 PREFIX wd: <http://www.wikidata.org/entity/>
 PREFIX wdt: <http://www.wikidata.org/prop/direct/>
 #title: Chemicals with InChI but no canonical SMILES
-SELECT ?structure ?inchi WHERE {
+SELECT DISTINCT ?structure ?inchi WHERE {
     VALUES ?classes {
         wd:Q113145171
         wd:Q59199015

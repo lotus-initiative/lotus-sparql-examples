@@ -5,17 +5,22 @@
 @prefix schema: <https://schema.org/> .
 @prefix sh: <http://www.w3.org/ns/shacl#> .
 
-ex:wd_maintenance_nps_2 a sh:SPARQLExecutable , sh:SPARQLSelectExecutable ;
+ex:wd_maintenance_nps_unreferenced a sh:SPARQLExecutable , sh:SPARQLSelectExecutable ;
     rdfs:comment "Non-referenced compound-taxon pairs on Wikidata (limited to 10)."@en ;
     sh:prefixes _:sparql_examples_prefixes ;
     sh:select """
 PREFIX p: <http://www.wikidata.org/prop/>
 PREFIX prov: <http://www.w3.org/ns/prov#>
-#title: Non-referenced compound-taxon pairs on Wikidata (limited to 10).
-SELECT ?statement WHERE {
-    [ p:P235 [];
-    p:P703 ?statement; ]
-    MINUS { ?statement prov:wasDerivedFrom []. }
+PREFIX ps: <http://www.wikidata.org/prop/statement/>
+PREFIX wdt: <http://www.wikidata.org/prop/direct/>
+PREFIX wikibase: <http://wikiba.se/ontology#>
+#title: Non-referenced compound-taxon pairs on Wikidata (limited to 10)
+SELECT ?compound ?taxon ?statement WHERE {
+    ?compound wdt:P235 [] ;
+              p:P703 ?statement .
+    ?statement ps:P703 ?taxon .
+    FILTER NOT EXISTS { ?statement wikibase:rank wikibase:DeprecatedRank . }
+    FILTER NOT EXISTS { ?statement prov:wasDerivedFrom [] . }
 }
 LIMIT 10
 """ ;

@@ -6,15 +6,15 @@
 @prefix sh: <http://www.w3.org/ns/shacl#> .
 
 ex:wd_maintenance_chemicals_no_smiles_isomeric_inchi a sh:SPARQLExecutable , sh:SPARQLSelectExecutable ;
-    rdfs:comment "Chemicals which should have an isomeric SMILES but do not."@en ;
+    rdfs:comment "Chemicals with an InChI stereo or isotope layer (/[btsmi]) but no isomeric SMILES."@en ;
     sh:prefixes _:sparql_examples_prefixes ;
     sh:select """
 PREFIX wdt: <http://www.wikidata.org/prop/direct/>
-#title: Chemicals which should have an isomeric SMILES but do not
+#title: Chemicals with an InChI stereo or isotope layer (/[btsmi]) but no isomeric SMILES
 SELECT ?structure ?inchi WHERE {
     ?structure wdt:P234 ?inchi.
     FILTER NOT EXISTS { ?structure wdt:P2017 [] . }
-    FILTER(REGEX(STR(?inchi), "/[btsmi]"))
+    FILTER(REGEX(?inchi, "/[btsmi]"))
 }
 """ ;
     schema:target <https://query-next.wikidata.org/sparql> ;

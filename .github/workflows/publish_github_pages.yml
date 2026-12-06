@@ -32,16 +32,18 @@ jobs:
           java-version: '25'
 
       - name: Install tester
-        run: wget "https://github.com/sib-swiss/sparql-examples-utils/releases/download/v2.0.24/sparql-examples-utils-2.0.24-uber.jar" -O sparql-examples-utils-uber.jar
+        run: |
+          wget -q "https://github.com/sib-swiss/sparql-examples-utils/releases/download/v2.0.24/sparql-examples-utils-2.0.24-uber.jar" -O sparql-examples-utils-uber.jar
+          echo "3b3a28cff8f8af15dbf7cec35d2af98dc7627b6bc069a1e5af7d57de04c6529d  sparql-examples-utils-uber.jar" | sha256sum -c -
 
       - name: generate markdown
-        run: java -jar sparql-examples-utils-uber.jar convert -i examples/ -m
+        run: java -Xss8m -jar sparql-examples-utils-uber.jar convert -i examples/ -m
 
       - name: generate rq files
-        run: java -jar sparql-examples-utils-uber.jar convert -i examples/ -r
+        run: java -Xss8m -jar sparql-examples-utils-uber.jar convert -i examples/ -r
 
       - name: concatenate all examples into one ttl file
-        run: java -jar sparql-examples-utils-uber.jar convert -i examples/ -p all -f ttl > all.ttl
+        run: java -Xss8m -jar sparql-examples-utils-uber.jar convert -i examples/ -p all -f ttl > all.ttl
 
       - name: Setup Pages
         id: pages

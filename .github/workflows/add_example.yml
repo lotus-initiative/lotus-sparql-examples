@@ -5,8 +5,6 @@ on:
     types: [opened]
 
 permissions: {}
-# NOTE: Enable GitHub Actions workflows to create PRs in your org/repo settings
-# ("Allow GitHub Actions to create and approve pull requests")
 
 jobs:
   add_example:
@@ -29,13 +27,10 @@ jobs:
           distribution: 'graalvm'
           java-version: '25'
 
-      - name: Set up Python
-        uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
-        with:
-          python-version: '3.x'
-
       - name: Download sparql-examples-utils.jar
-        run: wget "https://github.com/sib-swiss/sparql-examples-utils/releases/download/v2.0.24/sparql-examples-utils-2.0.24-uber.jar" -O sparql-examples-utils.jar
+        run: |
+          wget -q "https://github.com/sib-swiss/sparql-examples-utils/releases/download/v2.0.24/sparql-examples-utils-2.0.24-uber.jar" -O sparql-examples-utils.jar
+          echo "3b3a28cff8f8af15dbf7cec35d2af98dc7627b6bc069a1e5af7d57de04c6529d  sparql-examples-utils.jar" | sha256sum -c -
 
       - name: Parse issue and create turtle file
         id: create_ttl
@@ -46,9 +41,9 @@ jobs:
       - name: Validate generated SPARQL query example
         id: validate
         if: success()
-        run: java -jar sparql-examples-utils.jar test -i ./examples -p tmp --also-run-slow-tests > error.log 2>&1
+        run: java -Xss8m -jar sparql-examples-utils.jar test -i ./examples -p tmp --also-run-slow-tests > error.log 2>&1
 
-      - name: Clean up temporary files
+      - name: Remove staging artifacts
         if: success()
         run: |
           rm -f error.log
@@ -85,13 +80,11 @@ jobs:
         with:
           script: |
             const targetPath = process.env.TARGET_PATH || '';
-            const comment = `## ✅ Query validation successful
+            const comment = `## Query validation successful
 
-            Your SPARQL query \`${targetPath}\` has been validated and a pull request has been created for review.
+            The SPARQL query \`${targetPath}\` has been validated and a pull request has been created for review.
 
-            The query will be added to the SPARQL examples collection once the pull request is reviewed and merged.
-
-            Thank you for your contribution!`;
+            The query will be added to the SPARQL examples collection once the pull request is reviewed and merged.`;
 
             await github.rest.issues.createComment({
               issue_number: context.issue.number,
@@ -111,27 +104,21 @@ jobs:
               const log = fs.readFileSync('error.log', 'utf8').trim();
               if (log) errorMessage = log;
             } catch (e) {}
-            const comment = `## ❌ Query validation failed
+            const comment = `## Query validation failed
 
-            Your SPARQL query did not pass validation. Please check the following:
+            The SPARQL query did not pass validation. Please check the following:
 
-            1. **Syntax**: Ensure your SPARQL query syntax is correct
-            2. **Prefixes**: Make sure all prefixes used in the query are properly defined
-            3. **Endpoint compatibility**: Verify that your query is compatible with the selected endpoint
+            1. **Syntax**: Verify the SPARQL query syntax is valid
+            2. **Prefixes**: Verify all prefixes used in the query are declared
+            3. **Endpoint compatibility**: Verify the query runs on the selected endpoint and returns results
 
-            **⚠️ Error details:**
+            **Error details:**
 
             \`\`\`
             ${errorMessage}
             \`\`\`
 
-            Please fix the query, and make sure of the following:
-
-            1. **Syntax**: Ensure your SPARQL query syntax is correct
-            2. **Prefixes**: Make sure all prefixes used in the query are properly defined
-            3. **Results**: Verify that your query returns results with the selected endpoint(s)
-
-            Then **create a new issue** with the corrected version. The validation will run again automatically.`;
+            Open a new issue with the corrected query to re-run validation.`;
 
             await github.rest.issues.createComment({
               issue_number: context.issue.number,

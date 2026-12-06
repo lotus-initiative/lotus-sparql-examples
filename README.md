@@ -30,30 +30,30 @@ The following example (`examples/NPs/wd_nps_from_qid.ttl`) retrieves compounds f
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 @prefix schema: <https://schema.org/> .
 @prefix sh: <http://www.w3.org/ns/shacl#> .
-@prefix spex: <https://purl.expasy.org/sparql-examples/ontology#> .
 
 ex:wd_nps_from_qid a sh:SPARQLExecutable , sh:SPARQLSelectExecutable ;
     rdfs:comment "Compounds found in Arabidopsis thaliana (Q158695) or children taxa."@en ;
     sh:prefixes _:sparql_examples_prefixes ;
     sh:select """
-PREFIX bd: <http://www.bigdata.com/rdf#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
 PREFIX wd: <http://www.wikidata.org/entity/>
 PREFIX wdt: <http://www.wikidata.org/prop/direct/>
-PREFIX wikibase: <http://wikiba.se/ontology#>
 #title: Compounds found in Arabidopsis thaliana (Q158695) or children taxa.
 SELECT DISTINCT ?compound ?compoundLabel ?compound_inchikey WHERE {
     VALUES ?taxon {
-        wd:Q158695                             # You can remove the Qxxxxxx and hit Ctrl+space, type the first letters and it should autocomplete
+        wd:Q158695                             # Arabidopsis thaliana
     }
     ?children (wdt:P171*) ?taxon.              # Include children taxa
     ?compound wdt:P235 ?compound_inchikey;     # Get the InChIKey
     wdt:P703 ?children.                        # Found in given taxon/taxa
-    SERVICE wikibase:label { bd:serviceParam wikibase:language "[AUTO_LANGUAGE],mul,en". }
+    OPTIONAL {
+        ?compound rdfs:label ?compoundLabel .
+        FILTER(LANG(?compoundLabel) = "en")
+    }
 }
 LIMIT 10000
 """ ;
     schema:target <https://query-next.wikidata.org/sparql> ;
-    spex:federatesWith <http://wikiba.se/ontology#label> ;
     dcterms:license <https://creativecommons.org/publicdomain/zero/1.0/> ;
     schema:keywords "natural products" , "taxonomy" ;
     dc:creator "Lotus Contributors" .
@@ -61,7 +61,7 @@ LIMIT 10000
 
 ## Contributing
 
-You can contribute new SPARQL query examples either by opening a Pull Request adding a `.ttl` file under `examples/` or by using the **Add SPARQL query example** issue template, which validates your query and opens a Pull Request automatically.
+New SPARQL query examples can be contributed either by opening a Pull Request adding a `.ttl` file under `examples/` or by using the **Add SPARQL query example** issue template, which validates the query and opens a Pull Request automatically.
 
 ## Artifact generation and quality assurance
 
@@ -78,14 +78,14 @@ wget -O sparql-examples-utils.jar 'https://github.com/sib-swiss/sparql-examples-
 Compile all query files for a specific example folder into a single Turtle file including prefix declarations:
 
 ```bash
-java -jar sparql-examples-utils.jar convert -i examples/ -p NPs -f ttl > examples_NPs.ttl
+java -Xss8m -jar sparql-examples-utils.jar convert -i examples/ -p NPs -f ttl > examples_NPs.ttl
 ```
 
 Or compile all folders together as Turtle or JSON-LD:
 
 ```bash
-java -jar sparql-examples-utils.jar convert -i examples/ -p all -f ttl > all.ttl
-java -jar sparql-examples-utils.jar convert -i examples/ -p all -f jsonld
+java -Xss8m -jar sparql-examples-utils.jar convert -i examples/ -p all -f ttl > all.ttl
+java -Xss8m -jar sparql-examples-utils.jar convert -i examples/ -p all -f jsonld
 ```
 
 ### Generate RQ files
@@ -93,7 +93,7 @@ java -jar sparql-examples-utils.jar convert -i examples/ -p all -f jsonld
 Generate [`.rq`](https://www.w3.org/TR/2013/REC-sparql11-query-20130321/#mediaType) files following [grlc](https://grlc.io/) syntax:
 
 ```bash
-java -jar sparql-examples-utils.jar convert -i examples/ -p all -r
+java -Xss8m -jar sparql-examples-utils.jar convert -i examples/ -p all -r
 ```
 
 ### Generate markdown files
@@ -101,12 +101,12 @@ java -jar sparql-examples-utils.jar convert -i examples/ -p all -r
 Generate Markdown documentation pages with Mermaid query graphs for GitHub Pages:
 
 ```bash
-java -jar sparql-examples-utils.jar convert -i examples/ -m
+java -Xss8m -jar sparql-examples-utils.jar convert -i examples/ -m
 ```
 
 ### Testing the queries
 
-Parse and validate all `.ttl` examples (including Jena, RDF4J, BigData/Blazegraph, SHACL, and federation annotations):
+Parse and validate all `.ttl` examples (Jena, RDF4J, BigData, RDFLib, SHACL, and federation annotations):
 
 ```bash
 java -Xss8m -jar sparql-examples-utils.jar test --input-directory=./examples
@@ -140,10 +140,10 @@ WHERE {
 Build the local Jekyll Docker image, generate the Markdown files, build the site, and serve `_site`:
 
 ```sh
-java -jar sparql-examples-utils.jar convert -i examples/ -m
-java -jar sparql-examples-utils.jar convert -i examples/ -r
+java -Xss8m -jar sparql-examples-utils.jar convert -i examples/ -m
+java -Xss8m -jar sparql-examples-utils.jar convert -i examples/ -r
 docker build -t lotus-sparql-examples .
-docker run --rm -v "$PWD":/srv/jekyll lotus-sparql-examples bundler exec jekyll build --watch &
+docker run --rm -v "$PWD":/srv/jekyll lotus-sparql-examples jekyll build --watch &
 python3 -m http.server 8792 --directory _site
 ```
 

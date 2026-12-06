@@ -4,8 +4,11 @@
 /examples/**/*.rq
 /examples/**/*.md
 /examples/void-statistics*
+/examples/algebra-statistics.html
 /_site/
 /.jekyll-cache/
+/.sass-cache/
+error.log
 
 .project
 .classpath

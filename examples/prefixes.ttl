@@ -15,10 +15,6 @@ _:sparql_examples_prefixes sh:declare _:prefix_rdfs .
 _:prefix_rdfs sh:prefix "rdfs" ;
     sh:namespace "http://www.w3.org/2000/01/rdf-schema#"^^xsd:anyURI .
 
-_:sparql_examples_prefixes sh:declare _:prefix_skos .
-_:prefix_skos sh:prefix "skos" ;
-    sh:namespace "http://www.w3.org/2004/02/skos/core#"^^xsd:anyURI .
-
 _:sparql_examples_prefixes sh:declare _:prefix_owl .
 _:prefix_owl sh:prefix "owl" ;
     sh:namespace "http://www.w3.org/2002/07/owl#"^^xsd:anyURI .
@@ -78,10 +74,6 @@ _:prefix_pq sh:prefix "pq" ;
 _:sparql_examples_prefixes sh:declare _:prefix_pr .
 _:prefix_pr sh:prefix "pr" ;
     sh:namespace "http://www.wikidata.org/prop/reference/"^^xsd:anyURI .
-
-_:sparql_examples_prefixes sh:declare _:prefix_bd .
-_:prefix_bd sh:prefix "bd" ;
-    sh:namespace "http://www.bigdata.com/rdf#"^^xsd:anyURI .
 
 _:sparql_examples_prefixes sh:declare _:prefix_sachem .
 _:prefix_sachem sh:prefix "sachem" ;

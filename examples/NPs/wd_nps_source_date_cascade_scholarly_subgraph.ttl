@@ -10,14 +10,13 @@ ex:wd_nps_source_date_cascade_scholarly_subgraph a sh:SPARQLExecutable , sh:SPAR
     rdfs:comment "References dates (CASCADE query)."@en ;
     sh:prefixes _:sparql_examples_prefixes ;
     sh:select """
-PREFIX bd: <http://www.bigdata.com/rdf#>
 PREFIX p: <http://www.wikidata.org/prop/>
 PREFIX pr: <http://www.wikidata.org/prop/reference/>
 PREFIX prov: <http://www.w3.org/ns/prov#>
 PREFIX ps: <http://www.wikidata.org/prop/statement/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
 PREFIX wd: <http://www.wikidata.org/entity/>
 PREFIX wdt: <http://www.wikidata.org/prop/direct/>
-PREFIX wikibase: <http://wikiba.se/ontology#>
 #title: References dates (CASCADE query).
 SELECT DISTINCT ?structure ?structureLabel ?structure_id ?structureSmiles ?taxaLabels ?taxa ?referencesLabels ?references_ids ?references WHERE {
   VALUES ?taxon_id { wd:Q158572 }
@@ -37,12 +36,15 @@ SELECT DISTINCT ?structure ?structureLabel ?structure_id ?structureSmiles ?taxaL
       wdt:P577 ?art_date.
   }
   FILTER(((YEAR(?art_date)) >= ?date_start ) && ((YEAR(?art_date)) <= ?date_end ))
-  SERVICE wikibase:label { bd:serviceParam wikibase:language "[AUTO_LANGUAGE], mul, en". }
+  OPTIONAL {
+    ?structure rdfs:label ?structureLabel .
+    FILTER(LANG(?structureLabel) = "en")
+  }
 }
 LIMIT 1000000
 """ ;
     schema:target <https://query-next.wikidata.org/sparql> ;
-    spex:federatesWith <https://query-scholarly-next.wikidata.org/sparql> , <http://wikiba.se/ontology#label> ;
+    spex:federatesWith <https://query-scholarly-next.wikidata.org/sparql> ;
     dcterms:license <https://creativecommons.org/publicdomain/zero/1.0/> ;
     schema:keywords "natural products" , "scholarly subgraph" , "references" ;
     dc:creator "Lotus Contributors" .

@@ -4,32 +4,34 @@
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 @prefix schema: <https://schema.org/> .
 @prefix sh: <http://www.w3.org/ns/shacl#> .
-@prefix spex: <https://purl.expasy.org/sparql-examples/ontology#> .
 
 ex:wd_nps_from_qids a sh:SPARQLExecutable , sh:SPARQLSelectExecutable ;
-    rdfs:comment "Compounds found in Arabidopsis thaliana (Q158695) and Celastrus (Q811662) or children taxa."@en ;
+    rdfs:comment "Compounds found in Arabidopsis thaliana (Q158695) or Celastrus (Q811662) or children taxa."@en ;
     sh:prefixes _:sparql_examples_prefixes ;
     sh:select """
-PREFIX bd: <http://www.bigdata.com/rdf#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
 PREFIX wd: <http://www.wikidata.org/entity/>
 PREFIX wdt: <http://www.wikidata.org/prop/direct/>
-PREFIX wikibase: <http://wikiba.se/ontology#>
-#title: Compounds found in Arabidopsis thaliana (Q158695) and Celastrus (Q811662) or children taxa.
-SELECT DISTINCT ?compound ?compoundLabel ?compound_inchikey ?childLabel WHERE {
-    {
-        SELECT ?child WHERE {
-            { ?child (wdt:P171*) wd:Q158695. }
-            UNION
-            { ?child (wdt:P171*) wd:Q811662. }
-        }
+#title: Compounds found in Arabidopsis thaliana (Q158695) or Celastrus (Q811662) or children taxa.
+SELECT DISTINCT ?compound ?compoundLabel ?compound_inchikey ?child ?childLabel WHERE {
+    VALUES ?taxon {
+        wd:Q158695 # Arabidopsis thaliana
+        wd:Q811662 # Celastrus
     }
+    ?child (wdt:P171*) ?taxon.
     ?compound wdt:P235 ?compound_inchikey;
     wdt:P703 ?child.
-    SERVICE wikibase:label { bd:serviceParam wikibase:language "[AUTO_LANGUAGE],mul,en". }
+    OPTIONAL {
+        ?compound rdfs:label ?compoundLabel .
+        FILTER(LANG(?compoundLabel) = "en")
+    }
+    OPTIONAL {
+        ?child rdfs:label ?childLabel .
+        FILTER(LANG(?childLabel) = "en")
+    }
 }
 """ ;
     schema:target <https://query-next.wikidata.org/sparql> ;
-    spex:federatesWith <http://wikiba.se/ontology#label> ;
     dcterms:license <https://creativecommons.org/publicdomain/zero/1.0/> ;
     schema:keywords "natural products" , "taxonomy" ;
     dc:creator "Lotus Contributors" .

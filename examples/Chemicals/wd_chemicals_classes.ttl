@@ -12,7 +12,7 @@ ex:wd_chemicals_classes a sh:SPARQLExecutable , sh:SPARQLSelectExecutable ;
 PREFIX wd: <http://www.wikidata.org/entity/>
 PREFIX wdt: <http://www.wikidata.org/prop/direct/>
 #title: Chemicals subclass of chemical class
-SELECT * WHERE {
+SELECT DISTINCT ?structure ?class ?instance WHERE {
     VALUES ?instance {
         wd:Q15711994 # group of isomeric entities
         wd:Q17339814 # group or class of chemical substances

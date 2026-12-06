@@ -14,7 +14,7 @@ PREFIX wdt: <http://www.wikidata.org/prop/direct/>
 #title: Taxa containing Beta-Sitosterol (Q121802).
 SELECT DISTINCT ?taxon ?taxon_name WHERE {
     VALUES ?compound {
-        wd:Q121802                     # You can remove the Qxxxxxx and hit Ctrl+space, type the first letters and it should autocomplete
+        wd:Q121802                     # beta-sitosterol
     }
     ?compound wdt:P703 ?taxon.         # Found in taxon
     ?taxon wdt:P225 ?taxon_name.       # Get scientific name of the taxon

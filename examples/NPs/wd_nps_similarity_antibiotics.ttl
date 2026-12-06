@@ -21,11 +21,13 @@ SELECT ?parent_taxon ?parent_taxon_name (COUNT(DISTINCT ?compound) AS ?count) WH
             "0.9"^^xsd:double
         }
         SERVICE <https://query-next.wikidata.org/sparql> {
-            VALUES ?MESH {
-                "D000900"
+            SELECT DISTINCT ?smiles WHERE {
+                VALUES ?MESH {
+                    "D000900" # Anti-Bacterial Agents
+                }
+                ?antibiotic ((wdt:P279*)/wdt:P2868/wdt:P486) ?MESH;
+                wdt:P233 ?smiles.
             }
-            ?antibiotic ((wdt:P279*)/wdt:P2868/wdt:P486) ?MESH;
-            wdt:P233 ?smiles.
         }
         ?compound sachem:similarCompoundSearch[
         sachem:query ?smiles;

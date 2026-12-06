@@ -7,7 +7,7 @@
 @prefix spex: <https://purl.expasy.org/sparql-examples/ontology#> .
 
 ex:wd_nps_kingdoms a sh:SPARQLExecutable , sh:SPARQLSelectExecutable ;
-    rdfs:comment "Compounds found in selected kingdoms."@en ;
+    rdfs:comment "Compounds found in selected kingdoms and Bacteria (from 1,000 compound-reference pairs)."@en ;
     sh:prefixes _:sparql_examples_prefixes ;
     sh:select """
 PREFIX p: <http://www.wikidata.org/prop/>
@@ -17,24 +17,29 @@ PREFIX ps: <http://www.wikidata.org/prop/statement/>
 PREFIX wd: <http://www.wikidata.org/entity/>
 PREFIX wdt: <http://www.wikidata.org/prop/direct/>
 PREFIX wikibase: <http://wikiba.se/ontology#>
-#title: Compounds found in selected kingdoms.
+#title: Compounds found in selected kingdoms and Bacteria (from 1,000 compound-reference pairs).
 SELECT DISTINCT ?compound ?compound_inchikey ?taxon ?taxon_name ?reference ?reference_doi ?supertaxon WHERE {
-  VALUES ?supertaxon {
-    wd:Q729   # Animalia
-    wd:Q756   # Plantae
-    wd:Q764   # Fungi
-    wd:Q10876 # Bacteria (domain, not kingdom)
+  {
+    SELECT DISTINCT ?compound ?compound_inchikey ?taxon ?taxon_name ?reference ?supertaxon WHERE {
+      VALUES ?supertaxon {
+        wd:Q729   # Animalia
+        wd:Q756   # Plantae
+        wd:Q764   # Fungi
+        wd:Q10876 # Bacteria (domain)
+      }
+      ?taxon wdt:P171+ ?supertaxon ;
+             wdt:P225 ?taxon_name .
+      ?compound wdt:P235 ?compound_inchikey ;
+                p:P703 ?statement .
+      ?statement ps:P703 ?taxon ;
+                 prov:wasDerivedFrom/pr:P248 ?reference .
+      FILTER NOT EXISTS { ?statement wikibase:rank wikibase:DeprecatedRank . }
+    }
+    LIMIT 1000
   }
-  ?compound wdt:P235 ?compound_inchikey;
-    p:P703 ?statement.
-  ?statement ps:P703 ?taxon;
-    (prov:wasDerivedFrom/pr:P248) ?reference;
-    wikibase:rank wikibase:NormalRank.
   SERVICE <https://query-scholarly-next.wikidata.org/sparql> {
-    ?reference wdt:P356 ?reference_doi.
+    ?reference wdt:P356 ?reference_doi .
   }
-  ?taxon (wdt:P171+) ?supertaxon;
-    wdt:P225 ?taxon_name.
 }
 """ ;
     schema:target <https://query-next.wikidata.org/sparql> ;

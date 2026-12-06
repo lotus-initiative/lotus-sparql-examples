@@ -9,14 +9,11 @@ ex:wd_taxa_containing_compounds_ott a sh:SPARQLExecutable , sh:SPARQLSelectExecu
     rdfs:comment "OTT IDs of taxa containing compound(s)."@en ;
     sh:prefixes _:sparql_examples_prefixes ;
     sh:select """
-PREFIX p: <http://www.wikidata.org/prop/>
-PREFIX ps: <http://www.wikidata.org/prop/statement/>
 PREFIX wdt: <http://www.wikidata.org/prop/direct/>
 #title: OTT IDs of taxa containing compound(s).
-SELECT ?taxon ?taxon_id_ott WHERE {
-  ?structure p:P235 [];
-    p:P703 [
-      ps:P703 ?taxon].
+SELECT DISTINCT ?taxon ?taxon_id_ott WHERE {
+  ?structure wdt:P235 [];
+             wdt:P703 ?taxon.
   ?taxon wdt:P9157 ?taxon_id_ott.
 }
 """ ;

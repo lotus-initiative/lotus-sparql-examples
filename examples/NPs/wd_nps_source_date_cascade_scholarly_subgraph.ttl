@@ -7,7 +7,7 @@
 @prefix spex: <https://purl.expasy.org/sparql-examples/ontology#> .
 
 ex:wd_nps_source_date_cascade_scholarly_subgraph a sh:SPARQLExecutable , sh:SPARQLSelectExecutable ;
-    rdfs:comment "References dates (CASCADE query)."@en ;
+    rdfs:comment "Compounds in Gentiana lutea (Q158572) or child taxa with reference publication dates (1900-2026)."@en ;
     sh:prefixes _:sparql_examples_prefixes ;
     sh:select """
 PREFIX p: <http://www.wikidata.org/prop/>
@@ -17,11 +17,10 @@ PREFIX ps: <http://www.wikidata.org/prop/statement/>
 PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
 PREFIX wd: <http://www.wikidata.org/entity/>
 PREFIX wdt: <http://www.wikidata.org/prop/direct/>
-#title: References dates (CASCADE query).
-SELECT DISTINCT ?structure ?structureLabel ?structure_id ?structureSmiles ?taxaLabels ?taxa ?referencesLabels ?references_ids ?references WHERE {
-  VALUES ?taxon_id { wd:Q158572 }
-  VALUES ?date_start { 0 }
-  VALUES ?date_end { 9999 } 
+PREFIX wikibase: <http://wikiba.se/ontology#>
+#title: Compounds in Gentiana lutea (Q158572) or child taxa with reference publication dates (1900-2026).
+SELECT DISTINCT ?structure ?structureLabel ?structure_id ?structureSmiles ?taxaLabels ?taxa ?referencesLabels ?references_ids ?references ?art_date WHERE {
+  VALUES ?taxon_id { wd:Q158572 } # Gentiana lutea
   ?taxa (wdt:P171*) ?taxon_id;
     wdt:P225 ?taxaLabels.
   ?structure wdt:P235 ?structure_id;
@@ -29,19 +28,22 @@ SELECT DISTINCT ?structure ?structureLabel ?structure_id ?structureSmiles ?taxaL
     p:P703 ?statement.
   ?statement ps:P703 ?taxa;
     prov:wasDerivedFrom ?ref.
+  FILTER NOT EXISTS { ?statement wikibase:rank wikibase:DeprecatedRank . }
   ?ref pr:P248 ?references.
   SERVICE <https://query-scholarly-next.wikidata.org/sparql> {
+    VALUES ?date_start { 1900 }
+    VALUES ?date_end { 2026 }
     ?references wdt:P1476 ?referencesLabels;
       wdt:P356 ?references_ids;
       wdt:P577 ?art_date.
+    FILTER((YEAR(?art_date) >= ?date_start) && (YEAR(?art_date) <= ?date_end))
   }
-  FILTER(((YEAR(?art_date)) >= ?date_start ) && ((YEAR(?art_date)) <= ?date_end ))
   OPTIONAL {
     ?structure rdfs:label ?structureLabel .
     FILTER(LANG(?structureLabel) = "en")
   }
 }
-LIMIT 1000000
+LIMIT 10000
 """ ;
     schema:target <https://query-next.wikidata.org/sparql> ;
     spex:federatesWith <https://query-scholarly-next.wikidata.org/sparql> ;

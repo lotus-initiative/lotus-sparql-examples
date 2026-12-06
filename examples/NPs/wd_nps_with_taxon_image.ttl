@@ -14,9 +14,8 @@ PREFIX wdt: <http://www.wikidata.org/prop/direct/>
 SELECT DISTINCT ?compound WHERE {
   ?compound wdt:P703 ?taxon ;
             wdt:P233 [] .
-  ?taxon wdt:P18 ?image .
+  ?taxon wdt:P18 [] .
 }
-# LIMIT 500000
 """ ;
     schema:target <https://query-next.wikidata.org/sparql> ;
     dcterms:license <https://creativecommons.org/publicdomain/zero/1.0/> ;

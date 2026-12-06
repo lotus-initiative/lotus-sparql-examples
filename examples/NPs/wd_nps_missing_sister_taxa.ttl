@@ -6,12 +6,12 @@
 @prefix sh: <http://www.w3.org/ns/shacl#> .
 
 ex:wd_nps_missing_sister_taxa a sh:SPARQLExecutable , sh:SPARQLSelectExecutable ;
-    rdfs:comment "Taxa with compounds found in taxon from same parent taxon, but not the taxon itself."@en ;
+    rdfs:comment "Sister taxa missing compounds found in a sibling taxon of the same parent taxon."@en ;
     sh:prefixes _:sparql_examples_prefixes ;
     sh:select """
 PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
 PREFIX wdt: <http://www.wikidata.org/prop/direct/>
-#title: Taxa with compounds found in taxon from same parent taxon, but not the taxon itself.
+#title: Sister taxa missing compounds found in a sibling taxon of the same parent taxon.
 SELECT DISTINCT ?compound ?compoundLabel ?taxonname_with_compound ?taxonname_without_compound ?parent_taxon WHERE {
     {
         SELECT DISTINCT ?compound ?taxon_with_compound ?parent_taxon WHERE {
@@ -21,12 +21,11 @@ SELECT DISTINCT ?compound ?compoundLabel ?taxonname_with_compound ?taxonname_wit
                 }
                 LIMIT 1000
             }
-            ?compound wdt:P235 ?inchikey .
+            ?compound wdt:P235 [] .
             ?taxon_with_compound wdt:P171 ?parent_taxon .
         }
     }
     ?taxon_without_compound wdt:P171 ?parent_taxon .
-    FILTER (?taxon_with_compound != ?taxon_without_compound)
     FILTER NOT EXISTS { ?compound wdt:P703 ?taxon_without_compound . }
     ?taxon_with_compound wdt:P225 ?taxonname_with_compound .
     ?taxon_without_compound wdt:P225 ?taxonname_without_compound .

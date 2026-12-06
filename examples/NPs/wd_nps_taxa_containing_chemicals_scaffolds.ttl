@@ -7,15 +7,13 @@
 @prefix spex: <https://purl.expasy.org/sparql-examples/ontology#> .
 
 ex:wd_nps_taxa_containing_chemicals_scaffolds a sh:SPARQLExecutable , sh:SPARQLSelectExecutable ;
-    rdfs:comment "Taxa containing indolic scaffolds. Count occurrences by parent taxon."@en ;
+    rdfs:comment "Parent taxa containing more than 100 compounds with an indolic scaffold."@en ;
     sh:prefixes _:sparql_examples_prefixes ;
     sh:select """
 PREFIX idsm: <https://idsm.elixir-czech.cz/sparql/endpoint/>
-PREFIX p: <http://www.wikidata.org/prop/>
-PREFIX ps: <http://www.wikidata.org/prop/statement/>
 PREFIX sachem: <http://bioinfo.uochb.cas.cz/rdf/v1.0/sachem#>
 PREFIX wdt: <http://www.wikidata.org/prop/direct/>
-#title: Taxa containing indolic scaffolds. Count occurrences by parent taxon.
+#title: Parent taxa containing more than 100 compounds with an indolic scaffold.
 SELECT ?parent_taxon ?parent_taxon_name (COUNT(DISTINCT ?compound) AS ?count) WHERE {
     SERVICE idsm:wikidata {
         VALUES ?SUBSTRUCTURE {
@@ -25,8 +23,7 @@ SELECT ?parent_taxon ?parent_taxon_name (COUNT(DISTINCT ?compound) AS ?count) WH
         sachem:query ?SUBSTRUCTURE
         ].
     }
-    ?compound p:P703 ?statement.
-    ?statement ps:P703 [wdt:P171 ?parent_taxon].
+    ?compound wdt:P703 [wdt:P171 ?parent_taxon].
     ?parent_taxon wdt:P225 ?parent_taxon_name.
 }
 GROUP BY ?parent_taxon ?parent_taxon_name
@@ -36,5 +33,5 @@ ORDER BY DESC (?count)
     schema:target <https://query-next.wikidata.org/sparql> ;
     spex:federatesWith <https://idsm.elixir-czech.cz/sparql/endpoint/wikidata> ;
     dcterms:license <https://creativecommons.org/publicdomain/zero/1.0/> ;
-    schema:keywords "chemical scaffolds" , "structural similarity" , "taxonomy" ;
+    schema:keywords "chemical scaffolds" , "substructure search" , "taxonomy" ;
     dc:creator "Lotus Contributors" .

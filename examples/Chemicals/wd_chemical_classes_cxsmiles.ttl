@@ -6,12 +6,12 @@
 @prefix sh: <http://www.w3.org/ns/shacl#> .
 
 ex:wd_chemical_classes_cxsmiles a sh:SPARQLExecutable , sh:SPARQLSelectExecutable ;
-    rdfs:comment "Chemical classes defined by CxSMILES."@en ;
+    rdfs:comment "Chemical classes defined by CXSMILES."@en ;
     sh:prefixes _:sparql_examples_prefixes ;
     sh:select """
 PREFIX wd: <http://www.wikidata.org/entity/>
 PREFIX wdt: <http://www.wikidata.org/prop/direct/>
-#title: Chemical classes defined by CxSMILES
+#title: Chemical classes defined by CXSMILES
 SELECT * WHERE {
     VALUES ?instance {
         wd:Q15711994 # group of isomeric entities

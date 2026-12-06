@@ -13,15 +13,15 @@ PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
 PREFIX wd: <http://www.wikidata.org/entity/>
 PREFIX wdt: <http://www.wikidata.org/prop/direct/>
 #title: Biological activities of compounds found in Araneae (Q1357) or children taxa.
-SELECT DISTINCT ?compound ?compound_inchikey (GROUP_CONCAT(DISTINCT ?meshLabel; SEPARATOR = "|") AS ?bioactivities) WHERE {
+SELECT ?compound ?compound_inchikey (GROUP_CONCAT(DISTINCT ?meshLabel; SEPARATOR = "|") AS ?bioactivities) WHERE {
     VALUES ?taxon {
         wd:Q1357
     }
     ?compound wdt:P235 ?compound_inchikey;
     wdt:P703 [wdt:P171* ?taxon];
-    wdt:P2868 [wdt:P486 ?meshId].
-    ?mesh wdt:P486 ?meshId;
-    rdfs:label ?meshLabel.
+    wdt:P2868 ?role.
+    ?role wdt:P486 ?meshId;
+          rdfs:label ?meshLabel.
     FILTER(LANG(?meshLabel) = "en")
 }
 GROUP BY ?compound ?compound_inchikey

@@ -7,7 +7,7 @@
 @prefix spex: <https://purl.expasy.org/sparql-examples/ontology#> .
 
 ex:wd_nps_source_marine_scholarly_subgraph a sh:SPARQLExecutable , sh:SPARQLSelectExecutable ;
-    rdfs:comment "Compounds found in marine taxa and their references."@en ;
+    rdfs:comment "Compounds found in selected marine-associated clades (fishes Q152, cyanobacteria, red algae, chlorophyta, sponges, corals) and their references."@en ;
     sh:prefixes _:sparql_examples_prefixes ;
     sh:select """
 PREFIX p: <http://www.wikidata.org/prop/>
@@ -16,31 +16,27 @@ PREFIX prov: <http://www.w3.org/ns/prov#>
 PREFIX ps: <http://www.wikidata.org/prop/statement/>
 PREFIX wd: <http://www.wikidata.org/entity/>
 PREFIX wdt: <http://www.wikidata.org/prop/direct/>
-#title: Compounds found in marine taxa and their references.
+PREFIX wikibase: <http://wikiba.se/ontology#>
+#title: Compounds found in selected marine-associated clades (fishes Q152, cyanobacteria, red algae, chlorophyta, sponges, corals) and their references.
 SELECT DISTINCT ?compound ?compound_smiles ?reference ?reference_title ?reference_doi WHERE {
     {
         SELECT DISTINCT ?reference ?reference_doi ?reference_title WHERE {
             {
                 SELECT DISTINCT ?reference WHERE {
-                    {
-                        SELECT ?child WHERE {
-                            { ?child (wdt:P171*) wd:Q152. }    # fishes
-                            UNION
-                            { ?child (wdt:P171*) wd:Q93315. }  # cyanobacteria
-                            UNION
-                            { ?child (wdt:P171*) wd:Q103169. } # red algae
-                            UNION
-                            { ?child (wdt:P171*) wd:Q264543. } # chlorophyta
-                            UNION
-                            { ?child (wdt:P171*) wd:Q18960. }  # sponges
-                            UNION
-                            { ?child (wdt:P171*) wd:Q28524. }  # corals
-                        }
+                    VALUES ?marine {
+                        wd:Q152    # fishes
+                        wd:Q93315  # cyanobacteria
+                        wd:Q103169 # red algae
+                        wd:Q264543 # chlorophyta
+                        wd:Q18960  # sponges
+                        wd:Q28524  # corals
                     }
-                    ?compound wdt:P233 ?compound_smiles;
-                    p:P703[
-                    ps:P703 ?child;
-                    (prov:wasDerivedFrom/pr:P248) ?reference ].
+                    ?child (wdt:P171*) ?marine .
+                    ?compound wdt:P233 ?compound_smiles ;
+                              p:P703 ?statement .
+                    ?statement ps:P703 ?child ;
+                               prov:wasDerivedFrom/pr:P248 ?reference .
+                    FILTER NOT EXISTS { ?statement wikibase:rank wikibase:DeprecatedRank . }
                 }
             }
             SERVICE <https://query-scholarly-next.wikidata.org/sparql> {
@@ -49,25 +45,15 @@ SELECT DISTINCT ?compound ?compound_smiles ?reference ?reference_title ?referenc
             }
         }
     }
-    {
-        SELECT ?child WHERE {
-            { ?child (wdt:P171*) wd:Q152. }    # fishes
-            UNION
-            { ?child (wdt:P171*) wd:Q93315. }  # cyanobacteria
-            UNION
-            { ?child (wdt:P171*) wd:Q103169. } # red algae
-            UNION
-            { ?child (wdt:P171*) wd:Q264543. } # chlorophyta
-            UNION
-            { ?child (wdt:P171*) wd:Q18960. }  # sponges
-            UNION
-            { ?child (wdt:P171*) wd:Q28524. }  # corals
-        }
+    VALUES ?marine {
+        wd:Q152 wd:Q93315 wd:Q103169 wd:Q264543 wd:Q18960 wd:Q28524
     }
-    ?compound wdt:P233 ?compound_smiles;
-    p:P703[
-    ps:P703 ?child;
-    (prov:wasDerivedFrom/pr:P248) ?reference ].
+    ?child (wdt:P171*) ?marine .
+    ?compound wdt:P233 ?compound_smiles ;
+              p:P703 ?statement .
+    ?statement ps:P703 ?child ;
+               prov:wasDerivedFrom/pr:P248 ?reference .
+    FILTER NOT EXISTS { ?statement wikibase:rank wikibase:DeprecatedRank . }
 }
 """ ;
     schema:target <https://query-next.wikidata.org/sparql> ;

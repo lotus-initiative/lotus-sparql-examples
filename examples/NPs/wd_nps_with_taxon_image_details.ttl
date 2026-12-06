@@ -7,7 +7,7 @@
 @prefix spex: <https://purl.expasy.org/sparql-examples/ontology#> .
 
 ex:wd_nps_with_taxon_image_details a sh:SPARQLExecutable , sh:SPARQLSelectExecutable ;
-    rdfs:comment "NPs with corresponding taxon image and details."@en ;
+    rdfs:comment "Quassin (Q2079986) taxon images and reference details (limited to 10)."@en ;
     sh:prefixes _:sparql_examples_prefixes ;
     sh:select """
 PREFIX p: <http://www.wikidata.org/prop/>
@@ -17,25 +17,26 @@ PREFIX ps: <http://www.wikidata.org/prop/statement/>
 PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
 PREFIX wd: <http://www.wikidata.org/entity/>
 PREFIX wdt: <http://www.wikidata.org/prop/direct/>
-#title: NPs with corresponding taxon image and details.
-SELECT ?compoundLabel ?compound ?taxon ?taxonLabel ?reference ?referenceLabel ?smiles ?taxon_image ?kingdom ?kingdomLabel WHERE {
-      VALUES ?compound {wd:Q2079986}
+PREFIX wikibase: <http://wikiba.se/ontology#>
+#title: Quassin (Q2079986) taxon images and reference details (limited to 10).
+SELECT DISTINCT ?compoundLabel ?compound ?taxon ?taxonLabel ?reference ?referenceLabel ?smiles ?taxon_image ?kingdom ?kingdomLabel WHERE {
+      VALUES ?compound { wd:Q2079986 }
       OPTIONAL { ?compound wdt:P233 ?smiles_c . }
       OPTIONAL { ?compound wdt:P2017 ?smiles_i . }
       BIND(COALESCE(?smiles_i, ?smiles_c) AS ?smiles)
       FILTER(BOUND(?smiles))
       ?compound p:P703 ?statement .
       ?statement ps:P703 ?taxon ;
-                 prov:wasDerivedFrom ?refnode .
-      ?refnode pr:P248 ?reference .
-      ?taxon wdt:P18 ?taxon_image .
-      ?taxon wdt:P171* ?kingdom .
+                 prov:wasDerivedFrom/pr:P248 ?reference .
+      FILTER NOT EXISTS { ?statement wikibase:rank wikibase:DeprecatedRank . }
+      ?taxon wdt:P18 ?taxon_image ;
+             wdt:P171* ?kingdom .
       FILTER(
         ?kingdom IN (
           wd:Q729,   # Animalia
           wd:Q756,   # Plantae
           wd:Q764,   # Fungi
-          wd:Q10876  # Bacteria (domain, not kingdom)
+          wd:Q10876  # Bacteria (domain)
         )
       )
       ?kingdom rdfs:label ?kingdomLabel . FILTER (lang(?kingdomLabel) = "en")
@@ -50,5 +51,5 @@ SELECT ?compoundLabel ?compound ?taxon ?taxonLabel ?reference ?referenceLabel ?s
     schema:target <https://query-next.wikidata.org/sparql> ;
     spex:federatesWith <https://query-scholarly-next.wikidata.org/sparql> ;
     dcterms:license <https://creativecommons.org/publicdomain/zero/1.0/> ;
-    schema:keywords "natural products" , "scholarly subgraph" , "taxonomy" ;
+    schema:keywords "natural products" , "scholarly subgraph" , "taxonomy" , "references" ;
     dc:creator "Lotus Contributors" .

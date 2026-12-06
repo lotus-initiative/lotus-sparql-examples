@@ -9,17 +9,16 @@ ex:wd_nps_popularity_names a sh:SPARQLExecutable , sh:SPARQLSelectExecutable ;
     rdfs:comment "Most popular natural products by count of items named after them."@en ;
     sh:prefixes _:sparql_examples_prefixes ;
     sh:select """
-PREFIX p: <http://www.wikidata.org/prop/>
 PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
 PREFIX wdt: <http://www.wikidata.org/prop/direct/>
 #title: Most popular natural products by count of items named after them.
 SELECT ?np ?npLabel (COUNT(DISTINCT ?item) AS ?count) WHERE {
     ?item wdt:P138 ?np.
-    ?np p:P703 [];
+    ?np wdt:P703 [];
     wdt:P2067 ?mass;
     wdt:P274 ?formula.
-    FILTER (?mass > 100)         # Removes compounds such as water, ethanol, etc.
-    FILTER(STRLEN(?formula) > 2) # Removes pure substances
+    FILTER (?mass > 100)         # Exclude small molecules such as water and ethanol
+    FILTER(STRLEN(?formula) > 2) # Exclude 1-2 character formulas such as single elements
     OPTIONAL {
         ?np rdfs:label ?npLabel .
         FILTER(LANG(?npLabel) = "en")

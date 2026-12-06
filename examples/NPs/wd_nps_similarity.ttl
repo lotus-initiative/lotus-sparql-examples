@@ -22,11 +22,13 @@ SELECT ?parent_taxon ?parent_taxon_name (COUNT(DISTINCT ?compound) AS ?count) WH
             "0.85"^^xsd:double
         }
         SERVICE <https://query-next.wikidata.org/sparql> {
-            VALUES ?derivatives {
-                wd:Q423357
-                wd:Q27116129
+            SELECT DISTINCT ?smiles WHERE {
+                VALUES ?derivatives {
+                    wd:Q423357   # eugenol
+                    wd:Q27116129 # eugenol acetate
+                }
+                ?derivatives wdt:P233 ?smiles.
             }
-            ?derivatives wdt:P233 ?smiles.
         }
         ?compound sachem:similarCompoundSearch [
         sachem:query ?smiles;

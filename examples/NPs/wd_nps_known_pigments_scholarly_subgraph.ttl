@@ -17,15 +17,16 @@ PREFIX ps: <http://www.wikidata.org/prop/statement/>
 PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
 PREFIX wd: <http://www.wikidata.org/entity/>
 PREFIX wdt: <http://www.wikidata.org/prop/direct/>
+PREFIX wikibase: <http://wikiba.se/ontology#>
 #title: Pigments found in taxa, with reference.
-# special thanks goes to User:Lmichan for updating this information!
 SELECT DISTINCT ?compound ?compoundLabel ?taxon ?taxonname ?DOI WHERE {
     {
       SELECT DISTINCT ?compound ?compoundLabel ?taxon ?taxonname ?ref WHERE {
         ?compound p:P703 ?P703statement;
-        ((wdt:P31*)/(wdt:P279*)) wd:Q161179.
+        (wdt:P31|wdt:P279)/wdt:P279* wd:Q161179.
         ?P703statement ps:P703 ?taxon;
         (prov:wasDerivedFrom/pr:P248) ?ref.
+        FILTER NOT EXISTS { ?P703statement wikibase:rank wikibase:DeprecatedRank . }
         ?taxon wdt:P225 ?taxonname.
         ?compound rdfs:label ?compoundLabel.
         FILTER((LANG(?compoundLabel)) = "en")
@@ -41,5 +42,5 @@ LIMIT 10000
     schema:target <https://query-next.wikidata.org/sparql> ;
     spex:federatesWith <https://query-scholarly-next.wikidata.org/sparql> ;
     dcterms:license <https://creativecommons.org/publicdomain/zero/1.0/> ;
-    schema:keywords "natural products" , "scholarly subgraph" ;
+    schema:keywords "natural products" , "scholarly subgraph" , "references" ;
     dc:creator "Lotus Contributors" .

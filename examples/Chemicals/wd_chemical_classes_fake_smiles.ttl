@@ -12,7 +12,7 @@ ex:wd_chemical_classes_fake_smiles a sh:SPARQLExecutable , sh:SPARQLSelectExecut
 PREFIX wd: <http://www.wikidata.org/entity/>
 PREFIX wdt: <http://www.wikidata.org/prop/direct/>
 #title: Chemical classes defined by fake SMILES
-SELECT * WHERE {
+SELECT DISTINCT ?class ?instance ?smiles WHERE {
     VALUES ?instance {
         wd:Q15711994 # group of isomeric entities
         wd:Q17339814 # group or class of chemical substances

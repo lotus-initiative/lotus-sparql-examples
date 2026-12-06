@@ -12,7 +12,7 @@ ex:wd_nps_match_masses a sh:SPARQLExecutable , sh:SPARQLSelectExecutable ;
 PREFIX wdt: <http://www.wikidata.org/prop/direct/>
 PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
 #title: Compounds corresponding to mass ± 10ppm found in taxa.
-SELECT DISTINCT ?compound ?mf ?inchi (GROUP_CONCAT(?taxon_name; SEPARATOR = ", ") AS ?taxon) WHERE {
+SELECT ?compound ?mass ?mf ?inchi (GROUP_CONCAT(DISTINCT ?taxon_name; SEPARATOR = ", ") AS ?taxon) WHERE {
     VALUES ?query {
         "524.1765"^^xsd:decimal
     }
@@ -20,12 +20,12 @@ SELECT DISTINCT ?compound ?mf ?inchi (GROUP_CONCAT(?taxon_name; SEPARATOR = ", "
         "10"^^xsd:decimal
     }
     ?compound wdt:P2067 ?mass.
-    FILTER((?mass > (?query - ((?ppm * "0.000001"^^xsd:decimal) * ?query))) && (?mass < (?query + ((?ppm * "0.000001"^^xsd:decimal) * ?query))))
+    FILTER((?mass >= (?query - ((?ppm * "0.000001"^^xsd:decimal) * ?query))) && (?mass <= (?query + ((?ppm * "0.000001"^^xsd:decimal) * ?query))))
     ?compound wdt:P703 [wdt:P225 ?taxon_name];
     wdt:P234 ?inchi;
     wdt:P274 ?mf.
 }
-GROUP BY ?compound ?mf ?inchi
+GROUP BY ?compound ?mass ?mf ?inchi
 LIMIT 10000
 """ ;
     schema:target <https://query-next.wikidata.org/sparql> ;

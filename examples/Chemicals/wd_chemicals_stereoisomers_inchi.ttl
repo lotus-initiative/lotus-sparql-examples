@@ -6,12 +6,12 @@
 @prefix sh: <http://www.w3.org/ns/shacl#> .
 
 ex:wd_chemicals_stereoisomers_inchi a sh:SPARQLExecutable , sh:SPARQLSelectExecutable ;
-    rdfs:comment "Stereoisomers with InChI."@en ;
+    rdfs:comment "Groups of stereoisomers (Q59199015) with InChI."@en ;
     sh:prefixes _:sparql_examples_prefixes ;
     sh:select """
 PREFIX wd: <http://www.wikidata.org/entity/>
 PREFIX wdt: <http://www.wikidata.org/prop/direct/>
-#title: Stereoisomers with InChI
+#title: Groups of stereoisomers (Q59199015) with InChI
 SELECT * WHERE {
     ?structure wdt:P31 wd:Q59199015.
     ?structure wdt:P234 ?inchi.

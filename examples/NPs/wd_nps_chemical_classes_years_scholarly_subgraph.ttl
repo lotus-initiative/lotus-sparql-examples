@@ -16,8 +16,9 @@ PREFIX prov: <http://www.w3.org/ns/prov#>
 PREFIX ps: <http://www.wikidata.org/prop/statement/>
 PREFIX wd: <http://www.wikidata.org/entity/>
 PREFIX wdt: <http://www.wikidata.org/prop/direct/>
+PREFIX wikibase: <http://wikiba.se/ontology#>
 #title: Compounds labelled as terpenoid (Q426694) found in Aspergillus (Q335130) spp., between 2010 and 2020, with related references.
-SELECT ?compound ?compound_inchi (GROUP_CONCAT(DISTINCT ?isolation_reference; SEPARATOR = "|") AS ?isolation_references) (GROUP_CONCAT(DISTINCT ?reference_title; SEPARATOR = "|") AS ?references_titles) WHERE {
+SELECT ?compound ?compound_inchi (GROUP_CONCAT(DISTINCT ?isolation_reference; SEPARATOR = "|") AS ?isolation_references) (GROUP_CONCAT(DISTINCT ?reference_title; SEPARATOR = "|") AS ?reference_titles) WHERE {
     VALUES ?taxon {
         wd:Q335130
     }
@@ -29,16 +30,17 @@ SELECT ?compound ?compound_inchi (GROUP_CONCAT(DISTINCT ?isolation_reference; SE
     p:P703 ?statement.
     ?statement ps:P703/(wdt:P171*) ?taxon;
     (prov:wasDerivedFrom/pr:P248) ?isolation_reference.
+    FILTER NOT EXISTS { ?statement wikibase:rank wikibase:DeprecatedRank . }
     SERVICE <https://query-scholarly-next.wikidata.org/sparql> {
       ?isolation_reference wdt:P1476 ?reference_title;
       wdt:P577 ?reference_date.
+      FILTER((YEAR(?reference_date) >= 2010) && (YEAR(?reference_date) <= 2020))
     }
-    FILTER(((YEAR(?reference_date)) >= 2010 ) && ((YEAR(?reference_date)) <= 2020 ))
 }
 GROUP BY ?compound ?compound_inchi
 """ ;
     schema:target <https://query-next.wikidata.org/sparql> ;
     spex:federatesWith <https://query-scholarly-next.wikidata.org/sparql> ;
     dcterms:license <https://creativecommons.org/publicdomain/zero/1.0/> ;
-    schema:keywords "chemical classes" , "scholarly subgraph" ;
+    schema:keywords "natural products" , "chemical classes" , "scholarly subgraph" , "references" ;
     dc:creator "Lotus Contributors" .

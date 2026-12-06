@@ -6,15 +6,17 @@
 @prefix sh: <http://www.w3.org/ns/shacl#> .
 
 ex:wd_chemicals_smiles_canonical_no_ref a sh:SPARQLExecutable , sh:SPARQLSelectExecutable ;
-    rdfs:comment "Chemicals with canonical SMILES without ref."@en ;
+    rdfs:comment "Chemicals with canonical SMILES without reference."@en ;
     sh:prefixes _:sparql_examples_prefixes ;
     sh:select """
 PREFIX p: <http://www.wikidata.org/prop/>
 PREFIX prov: <http://www.w3.org/ns/prov#>
 PREFIX ps: <http://www.wikidata.org/prop/statement/>
-#title: Chemicals with canonical SMILES without ref
-SELECT * WHERE {
+PREFIX wikibase: <http://wikiba.se/ontology#>
+#title: Chemicals with canonical SMILES without reference
+SELECT ?structure ?smiles_canonical WHERE {
     ?structure p:P233 ?stmt.
+    FILTER NOT EXISTS { ?stmt wikibase:rank wikibase:DeprecatedRank . }
     FILTER NOT EXISTS { ?stmt prov:wasDerivedFrom [] . }
     ?stmt ps:P233 ?smiles_canonical.
 }

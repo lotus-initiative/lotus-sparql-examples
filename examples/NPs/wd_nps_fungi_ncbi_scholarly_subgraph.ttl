@@ -7,7 +7,7 @@
 @prefix spex: <https://purl.expasy.org/sparql-examples/ontology#> .
 
 ex:wd_nps_fungi_ncbi_scholarly_subgraph a sh:SPARQLExecutable , sh:SPARQLSelectExecutable ;
-    rdfs:comment "Compounds found in Fungi (Q764), with an NCBI ID."@en ;
+    rdfs:comment "Compounds found in Fungi (Q764) with taxon NCBI ID and reference DOI (sample of 10,000)."@en ;
     sh:prefixes _:sparql_examples_prefixes ;
     sh:select """
 PREFIX p: <http://www.wikidata.org/prop/>
@@ -16,26 +16,31 @@ PREFIX prov: <http://www.w3.org/ns/prov#>
 PREFIX ps: <http://www.wikidata.org/prop/statement/>
 PREFIX wd: <http://www.wikidata.org/entity/>
 PREFIX wdt: <http://www.wikidata.org/prop/direct/>
-#title: Compounds found in Fungi (Q764), with an NCBI ID.
-SELECT ?taxon ?taxon_name ?taxon_ncbi ?compound ?compound_inchikey ?compound_smiles_canonical ?compound_smiles_isomeric ?reference ?reference_doi WHERE {
-  ?taxon (wdt:P171*) wd:Q764;
-                        wdt:P685 ?taxon_ncbi;
-                        wdt:P225 ?taxon_name.
-  ?compound wdt:P703 ?taxon;
-            wdt:P235 ?compound_inchikey;
-            wdt:P233 ?compound_smiles_canonical;
-            p:P703 ?statement.
-  OPTIONAL { ?compound wdt:P2017 ?compound_smiles_isomeric. }
-  ?statement ps:P703 ?taxon;
-             prov:wasDerivedFrom/pr:P248 ?reference.
+PREFIX wikibase: <http://wikiba.se/ontology#>
+#title: Compounds found in Fungi (Q764) with taxon NCBI ID and reference DOI (sample of 10,000).
+SELECT DISTINCT ?taxon ?taxon_name ?taxon_ncbi ?compound ?compound_inchikey ?compound_smiles_canonical ?compound_smiles_isomeric ?reference ?reference_doi WHERE {
+  {
+    SELECT DISTINCT ?taxon ?taxon_name ?taxon_ncbi ?compound ?compound_inchikey ?compound_smiles_canonical ?reference WHERE {
+      ?compound wdt:P235 ?compound_inchikey ;
+                wdt:P233 ?compound_smiles_canonical ;
+                p:P703 ?statement .
+      ?statement ps:P703 ?taxon ;
+                 prov:wasDerivedFrom/pr:P248 ?reference .
+      FILTER NOT EXISTS { ?statement wikibase:rank wikibase:DeprecatedRank . }
+      ?taxon (wdt:P171*) wd:Q764 ;
+             wdt:P685 ?taxon_ncbi ;
+             wdt:P225 ?taxon_name .
+    }
+    LIMIT 10000
+  }
+  OPTIONAL { ?compound wdt:P2017 ?compound_smiles_isomeric . }
   SERVICE <https://query-scholarly-next.wikidata.org/sparql> {
-    ?reference wdt:P356 ?reference_doi.
+    ?reference wdt:P356 ?reference_doi .
   }
 }
-LIMIT 300000
 """ ;
     schema:target <https://query-next.wikidata.org/sparql> ;
     spex:federatesWith <https://query-scholarly-next.wikidata.org/sparql> ;
     dcterms:license <https://creativecommons.org/publicdomain/zero/1.0/> ;
-    schema:keywords "natural products" , "scholarly subgraph" , "identifiers" ;
+    schema:keywords "natural products" , "scholarly subgraph" , "taxonomy" , "references" , "identifiers" ;
     dc:creator "Lotus Contributors" .

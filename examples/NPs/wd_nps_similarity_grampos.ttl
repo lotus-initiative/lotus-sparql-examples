@@ -22,15 +22,16 @@ SELECT DISTINCT ?parent_taxon ?parent_taxon_name (COUNT(DISTINCT ?compound) AS ?
             "0.85"^^xsd:double
         }
         SERVICE <https://query-next.wikidata.org/sparql> {
-            VALUES ?disease {
-                wd:Q55789782
+            SELECT DISTINCT ?compound_smiles WHERE {
+                VALUES ?disease {
+                    wd:Q55789782 # Gram-positive bacterial infection
+                }
+                ?infection (wdt:P279*) ?disease.
+                { ?seed_compound wdt:P2175 ?infection. }
+                UNION
+                { ?infection wdt:P2176 ?seed_compound. }
+                ?seed_compound wdt:P233 ?compound_smiles.
             }
-            ?infection (wdt:P279*) ?disease.
-            { ?seed_compound wdt:P2175 ?infection. }
-            UNION
-            { ?infection wdt:P2176 ?seed_compound. }
-            ?seed_compound wdt:P233 ?compound_smiles;
-                wdt:P703 ?taxon.
         }
         ?compound sachem:similarCompoundSearch [
         sachem:query ?compound_smiles;

@@ -9,19 +9,17 @@ ex:wd_nps_popularity_sitelinks a sh:SPARQLExecutable , sh:SPARQLSelectExecutable
     rdfs:comment "Most popular natural products by number of sitelinks."@en ;
     sh:prefixes _:sparql_examples_prefixes ;
     sh:select """
-PREFIX p: <http://www.wikidata.org/prop/>
 PREFIX wdt: <http://www.wikidata.org/prop/direct/>
 PREFIX wikibase: <http://wikiba.se/ontology#>
 #title: Most popular natural products by number of sitelinks.
 SELECT DISTINCT ?np ?sitelinks WHERE {
-    { SELECT DISTINCT ?sitelinks WHERE { [] wikibase:sitelinks ?sitelinks. } }
-    FILTER(?sitelinks > 90 )
     ?np wikibase:sitelinks ?sitelinks;
-    p:P703 [];
+    wdt:P703 [];
     wdt:P2067 ?mass;
     wdt:P274 ?formula.
-    FILTER(?mass > 100 )
-    FILTER((STRLEN(?formula)) > 2 )
+    FILTER(?sitelinks > 90)
+    FILTER(?mass > 100)
+    FILTER(STRLEN(?formula) > 2)
 }
 ORDER BY DESC (?sitelinks)
 """ ;

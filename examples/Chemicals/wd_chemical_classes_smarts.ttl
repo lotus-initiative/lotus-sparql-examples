@@ -31,5 +31,5 @@ SELECT * WHERE {
 """ ;
     schema:target <https://query-next.wikidata.org/sparql> ;
     dcterms:license <https://creativecommons.org/publicdomain/zero/1.0/> ;
-    schema:keywords "chemical classes" ;
+    schema:keywords "chemical classes" , "identifiers" ;
     dc:creator "Lotus Contributors" .

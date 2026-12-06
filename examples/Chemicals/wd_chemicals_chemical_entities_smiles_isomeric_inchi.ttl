@@ -6,12 +6,12 @@
 @prefix sh: <http://www.w3.org/ns/shacl#> .
 
 ex:wd_chemicals_chemical_entities_smiles_isomeric_inchi a sh:SPARQLExecutable , sh:SPARQLSelectExecutable ;
-    rdfs:comment "Type of chemical entities with isomeric SMILES and InChI."@en ;
+    rdfs:comment "Types of chemical entities (Q113145171) with isomeric SMILES and InChI."@en ;
     sh:prefixes _:sparql_examples_prefixes ;
     sh:select """
 PREFIX wd: <http://www.wikidata.org/entity/>
 PREFIX wdt: <http://www.wikidata.org/prop/direct/>
-#title: Type of chemical entities with isomeric SMILES and InChI.
+#title: Types of chemical entities (Q113145171) with isomeric SMILES and InChI
 SELECT * WHERE {
     ?structure wdt:P31 wd:Q113145171.
     ?structure wdt:P2017 ?smiles.

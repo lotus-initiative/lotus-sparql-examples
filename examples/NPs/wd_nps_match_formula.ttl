@@ -12,15 +12,14 @@ ex:wd_nps_match_formula a sh:SPARQLExecutable , sh:SPARQLSelectExecutable ;
 PREFIX wdt: <http://www.wikidata.org/prop/direct/>
 #title: Taxa containing compounds corresponding to chemical formula.
 SELECT DISTINCT ?compound ?smiles_canonical ?formula ?taxon ?taxon_name WHERE {
-  {
     VALUES ?formula {
-      "C₉H₁₁Cl₂FN₂O₂S₂" # Use lower case digits ₁₂₃₄₅₆₇₈₉₀
+      "C₉H₁₁Cl₂FN₂O₂S₂" # Use subscript digits ₁₂₃₄₅₆₇₈₉₀
       "C₂₂H₂₂O₉"
     }
     ?compound wdt:P274 ?formula;
     wdt:P233 ?smiles_canonical;
     wdt:P703 ?taxon.
-    ?taxon wdt:P225 ?taxon_name.}
+    ?taxon wdt:P225 ?taxon_name.
 }
 """ ;
     schema:target <https://query-next.wikidata.org/sparql> ;

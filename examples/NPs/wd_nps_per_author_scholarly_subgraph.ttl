@@ -7,8 +7,7 @@
 @prefix spex: <https://purl.expasy.org/sparql-examples/ontology#> .
 
 ex:wd_nps_per_author_scholarly_subgraph a sh:SPARQLExecutable , sh:SPARQLSelectExecutable ;
-    rdfs:comment "Count compound-taxon pairs referenced by authors."@en ;
-    rdfs:label "Natural products per author"@en ;
+    rdfs:comment "Count distinct compounds with taxon occurrences referenced by selected authors."@en ;
     sh:prefixes _:sparql_examples_prefixes ;
     sh:select """
 PREFIX p: <http://www.wikidata.org/prop/>
@@ -17,10 +16,12 @@ PREFIX prov: <http://www.w3.org/ns/prov#>
 PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
 PREFIX wd: <http://www.wikidata.org/entity/>
 PREFIX wdt: <http://www.wikidata.org/prop/direct/>
-#title: Count compound-taxon pairs referenced by authors.
+PREFIX wikibase: <http://wikiba.se/ontology#>
+#title: Count distinct compounds with taxon occurrences referenced by selected authors.
 #defaultView:BarChart
-SELECT ?authors_names ?authors_namesLabel (COUNT(DISTINCT(?compound)) AS ?count) WHERE {
+SELECT ?authors_names ?authors_namesLabel (COUNT(DISTINCT ?compound) AS ?count) WHERE {
     ?compound p:P703 ?stmt.         # statement found in taxon
+    FILTER NOT EXISTS { ?stmt wikibase:rank wikibase:DeprecatedRank . }
     ?stmt prov:wasDerivedFrom ?ref. # get the reference
     ?ref pr:P248 ?art.              # stated in
     VALUES ?authors_names {

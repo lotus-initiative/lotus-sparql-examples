@@ -15,22 +15,21 @@ PREFIX wdt: <http://www.wikidata.org/prop/direct/>
 #title: Zephyranthes (Q191364) spp. lacking compounds from at least two species in the genus.
 SELECT DISTINCT ?compound ?compoundLabel ?taxon_with_compound ?another_taxon_with_compound ?taxon_without_compound WHERE {
     {
-        SELECT DISTINCT ?compound ?taxon_YES_1 ?taxon_YES_2 WHERE {
-            VALUES ?genus { wd:Q191364 }
+        SELECT DISTINCT ?compound ?genus ?taxon_YES_1 ?taxon_YES_2 WHERE {
+            VALUES ?genus { wd:Q191364 } # Zephyranthes
             ?taxon_YES_1 wdt:P171 ?genus .
             ?compound wdt:P703 ?taxon_YES_1 .
             ?compound wdt:P703 ?taxon_YES_2 .
             ?taxon_YES_2 wdt:P171 ?genus .
             FILTER (STR(?taxon_YES_1) < STR(?taxon_YES_2))
             VALUES ?classes {
-                wd:Q113145171
-                wd:Q59199015
+                wd:Q113145171 # type of chemical entity
+                wd:Q59199015  # group of stereoisomers
             }
             ?compound wdt:P31 ?classes .
         }
     }
-    ?taxon_NO wdt:P171 wd:Q191364 .
-    FILTER (?taxon_NO != ?taxon_YES_1 && ?taxon_NO != ?taxon_YES_2)
+    ?taxon_NO wdt:P171 ?genus .
     FILTER NOT EXISTS { ?compound wdt:P703 ?taxon_NO . }
     ?taxon_YES_1 wdt:P225 ?taxon_with_compound .
     ?taxon_YES_2 wdt:P225 ?another_taxon_with_compound .

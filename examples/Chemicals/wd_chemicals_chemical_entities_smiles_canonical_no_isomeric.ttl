@@ -6,12 +6,12 @@
 @prefix sh: <http://www.w3.org/ns/shacl#> .
 
 ex:wd_chemicals_chemical_entities_smiles_canonical_no_isomeric a sh:SPARQLExecutable , sh:SPARQLSelectExecutable ;
-    rdfs:comment "Type of chemical entities with canonical SMILES, but no isomeric SMILES."@en ;
+    rdfs:comment "Types of chemical entities (Q113145171) with canonical SMILES, without isomeric SMILES."@en ;
     sh:prefixes _:sparql_examples_prefixes ;
     sh:select """
 PREFIX wd: <http://www.wikidata.org/entity/>
 PREFIX wdt: <http://www.wikidata.org/prop/direct/>
-#title: Type of chemical entities with canonical SMILES, but no isomeric SMILES.
+#title: Types of chemical entities (Q113145171) with canonical SMILES, without isomeric SMILES
 SELECT ?structure ?smiles WHERE {
     ?structure wdt:P31 wd:Q113145171.
     ?structure wdt:P233 ?smiles.
@@ -20,5 +20,5 @@ SELECT ?structure ?smiles WHERE {
 """ ;
     schema:target <https://query-next.wikidata.org/sparql> ;
     dcterms:license <https://creativecommons.org/publicdomain/zero/1.0/> ;
-    schema:keywords "chemicals" , "identifiers" ;
+    schema:keywords "chemicals" , "stereochemistry" , "identifiers" ;
     dc:creator "Lotus Contributors" .

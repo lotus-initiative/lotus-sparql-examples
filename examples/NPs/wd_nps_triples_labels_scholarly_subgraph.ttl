@@ -7,19 +7,19 @@
 @prefix spex: <https://purl.expasy.org/sparql-examples/ontology#> .
 
 ex:wd_nps_triples_labels_scholarly_subgraph a sh:SPARQLExecutable , sh:SPARQLSelectExecutable ;
-    rdfs:comment "NPs triples labels."@en ;
+    rdfs:comment "English labels for a compound, taxon, and scholarly reference QID across main and scholarly Wikidata endpoints."@en ;
     sh:prefixes _:sparql_examples_prefixes ;
     sh:select """
 PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
 PREFIX wd: <http://www.wikidata.org/entity/>
-#title: NPs triples labels.
+#title: English labels for a compound, taxon, and scholarly reference QID across main and scholarly Wikidata endpoints.
 SELECT ?compoundLabel ?taxonLabel ?referenceLabel WHERE {
-      VALUES ?compound_qid {wd:Q2079986}
-      VALUES ?taxon_qid {wd:Q135389}
-      VALUES ?reference_qid {wd:Q104388277}
+      VALUES ?compound_qid { wd:Q2079986 }  # quassin
+      VALUES ?taxon_qid { wd:Q135389 }      # Quassia amara
       OPTIONAL { ?compound_qid rdfs:label ?compoundLabel . FILTER(LANG(?compoundLabel) = "en") }
       OPTIONAL { ?taxon_qid rdfs:label ?taxonLabel . FILTER(LANG(?taxonLabel) = "en") }
       SERVICE <https://query-scholarly-next.wikidata.org/sparql> {
+        VALUES ?reference_qid { wd:Q104388277 }
         OPTIONAL { ?reference_qid rdfs:label ?referenceLabel . FILTER(LANG(?referenceLabel) = "en") }
       }
     }

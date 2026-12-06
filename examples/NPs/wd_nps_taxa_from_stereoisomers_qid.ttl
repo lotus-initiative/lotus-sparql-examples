@@ -6,15 +6,15 @@
 @prefix sh: <http://www.w3.org/ns/shacl#> .
 
 ex:wd_nps_taxa_from_stereoisomers_qid a sh:SPARQLExecutable , sh:SPARQLSelectExecutable ;
-    rdfs:comment "Taxa containing stereoisomers of Beta-Sitosterol (Q121802)."@en ;
+    rdfs:comment "Taxa containing connectivity-layer isomers (same 14-character InChIKey block) of beta-sitosterol (Q121802)."@en ;
     sh:prefixes _:sparql_examples_prefixes ;
     sh:select """
 PREFIX wd: <http://www.wikidata.org/entity/>
 PREFIX wdt: <http://www.wikidata.org/prop/direct/>
-#title: Taxa containing stereoisomers of Beta-Sitosterol (Q121802).
-SELECT ?taxon_name ?compound ?InChIKey WHERE {
+#title: Taxa containing connectivity-layer isomers (same 14-character InChIKey block) of beta-sitosterol (Q121802).
+SELECT DISTINCT ?taxon_name ?compound ?InChIKey WHERE {
     VALUES ?target {
-        wd:Q121802
+        wd:Q121802 # beta-sitosterol
     }
     ?target wdt:P235 ?queryKey.
     ?compound wdt:P235 ?InChIKey.
@@ -26,5 +26,5 @@ LIMIT 10000
 """ ;
     schema:target <https://query-next.wikidata.org/sparql> ;
     dcterms:license <https://creativecommons.org/publicdomain/zero/1.0/> ;
-    schema:keywords "taxa" , "stereochemistry" , "taxonomy" ;
+    schema:keywords "natural products" , "taxa" , "stereochemistry" , "taxonomy" ;
     dc:creator "Lotus Contributors" .

@@ -16,38 +16,34 @@ PREFIX wd: <http://www.wikidata.org/entity/>
 PREFIX wdt: <http://www.wikidata.org/prop/direct/>
 PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
 #title: Species containing at least n of the following compounds.
-SELECT DISTINCT ?taxon ?taxon_name WHERE {
-  VALUES ?n {4}
+SELECT ?taxon ?taxon_name WHERE {
+  VALUES ?n { 3 }
   {
-    SELECT ?taxon ?taxon_name (COUNT(DISTINCT ?compound) AS ?compoundCount) WHERE {
+    SELECT ?taxon ?taxon_name (COUNT(DISTINCT ?smiles) AS ?compoundCount) WHERE {
       {
-        SELECT DISTINCT ?taxon ?taxon_name ?compound WHERE {
-          {
-            SELECT DISTINCT ?compound ?smiles WHERE {
-              SERVICE idsm:wikidata {
-                VALUES ?smiles {
-                  "C=C[C@H]1[C@@H](OC=C2C1=CCOC2=O)O[C@H]3[C@@H]([C@H]([C@@H]([C@H](O3)CO)O)O)O"
-                  "C=C[C@H]1[C@@H](OC=C2[C@]1(CCOC2=O)O)O[C@H]3[C@@H]([C@H]([C@@H]([C@H](O3)CO)O)O)O"
-                  "C=C[C@@H]1[C@@H]2CCOC(=O)C2=CO[C@H]1O[C@H]3[C@@H]([C@H]([C@@H]([C@H](O3)CO)O)O)OC(=O)C4=C(C=C(C=C4O)O)O"
-                  "COC1=CC(=C2C(=C1)OC3=C(C=CC(=C3C2=O)O[C@H]4[C@@H]([C@H]([C@@H]([C@H](O4)CO)O)O)O)O)O"
-                }
-                ?compound sachem:similarCompoundSearch [
-                  sachem:query ?smiles;
-                               sachem:cutoff "1.0"^^xsd:double
-                ].
-              }
+        SELECT DISTINCT ?compound ?smiles WHERE {
+          SERVICE idsm:wikidata {
+            VALUES ?smiles {
+              "C=C[C@H]1[C@@H](OC=C2C1=CCOC2=O)O[C@H]3[C@@H]([C@H]([C@@H]([C@H](O3)CO)O)O)O"
+              "C=C[C@H]1[C@@H](OC=C2[C@]1(CCOC2=O)O)O[C@H]3[C@@H]([C@H]([C@@H]([C@H](O3)CO)O)O)O"
+              "C=C[C@@H]1[C@@H]2CCOC(=O)C2=CO[C@H]1O[C@H]3[C@@H]([C@H]([C@@H]([C@H](O3)CO)O)O)OC(=O)C4=C(C=C(C=C4O)O)O"
+              "COC1=CC(=C2C(=C1)OC3=C(C=CC(=C3C2=O)O[C@H]4[C@@H]([C@H]([C@@H]([C@H](O4)CO)O)O)O)O)O"
             }
+            ?compound sachem:similarCompoundSearch [
+              sachem:query ?smiles;
+                           sachem:cutoff "1.0"^^xsd:double
+            ].
           }
-          ?compound wdt:P703 ?child.
-          ?child (wdt:P171*) ?taxon.
-          ?taxon wdt:P225 ?taxon_name;
-            wdt:P105 wd:Q7432.
         }
       }
+      ?compound wdt:P703 ?child.
+      ?child (wdt:P171*) ?taxon.
+      ?taxon wdt:P225 ?taxon_name;
+        wdt:P105 wd:Q7432.
     }
     GROUP BY ?taxon ?taxon_name
   }
-  FILTER((xsd:integer(?compoundCount)) >= ?n)
+  FILTER(?compoundCount >= ?n)
 }
 LIMIT 10000
 """ ;

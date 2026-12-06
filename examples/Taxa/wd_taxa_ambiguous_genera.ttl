@@ -12,16 +12,16 @@ ex:wd_taxa_ambiguous_genera a sh:SPARQLExecutable , sh:SPARQLSelectExecutable ;
 PREFIX wd: <http://www.wikidata.org/entity/>
 PREFIX wdt: <http://www.wikidata.org/prop/direct/>
 #title: Taxa. Generic names corresponding to more than 1 QID.
-SELECT DISTINCT ?name (COUNT(DISTINCT ?id) AS ?count) WHERE {
+SELECT ?name (COUNT(DISTINCT ?id) AS ?count) WHERE {
   ?id wdt:P31 wd:Q16521;
     wdt:P105 wd:Q34740;
     wdt:P225 ?name.
 }
 GROUP BY ?name
-HAVING ((COUNT(?id)) > 1 )
+HAVING (COUNT(DISTINCT ?id) > 1)
 ORDER BY DESC (?count)
 """ ;
     schema:target <https://query-next.wikidata.org/sparql> ;
     dcterms:license <https://creativecommons.org/publicdomain/zero/1.0/> ;
-    schema:keywords "natural products" , "taxa" , "taxonomy" ;
+    schema:keywords "taxa" , "taxonomy" ;
     dc:creator "Lotus Contributors" .

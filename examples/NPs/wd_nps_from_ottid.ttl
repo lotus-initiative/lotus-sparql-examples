@@ -6,12 +6,12 @@
 @prefix sh: <http://www.w3.org/ns/shacl#> .
 
 ex:wd_nps_from_ottid a sh:SPARQLExecutable , sh:SPARQLSelectExecutable ;
-    rdfs:comment "Compounds found in (children) taxa of ott_id."@en ;
+    rdfs:comment "Compounds found in taxa (or their descendants) by Open Tree of Life ID."@en ;
     sh:prefixes _:sparql_examples_prefixes ;
     sh:select """
 PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
 PREFIX wdt: <http://www.wikidata.org/prop/direct/>
-#title: Compounds found in (children) taxa of ott_id.
+#title: Compounds found in taxa (or their descendants) by Open Tree of Life ID.
 SELECT DISTINCT ?compound ?compoundLabel ?compound_inchikey ?children ?childrenLabel WHERE {
     VALUES ?ott_id {
         "332362"

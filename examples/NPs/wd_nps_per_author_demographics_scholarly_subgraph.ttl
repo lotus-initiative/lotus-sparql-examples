@@ -6,8 +6,8 @@
 @prefix sh: <http://www.w3.org/ns/shacl#> .
 @prefix spex: <https://purl.expasy.org/sparql-examples/ontology#> .
 
-ex:wd_nps_per_author_2_scholarly_subgraph a sh:SPARQLExecutable , sh:SPARQLSelectExecutable ;
-    rdfs:comment "Top 30 authors reporting the most natural products (sample of 10,000)."@en ;
+ex:wd_nps_per_author_demographics_scholarly_subgraph a sh:SPARQLExecutable , sh:SPARQLSelectExecutable ;
+    rdfs:comment "Top 30 authors reporting the most natural products (from 10,000 compound-taxon pairs)."@en ;
     sh:prefixes _:sparql_examples_prefixes ;
     sh:select """
 PREFIX p: <http://www.wikidata.org/prop/>
@@ -16,31 +16,33 @@ PREFIX prov: <http://www.w3.org/ns/prov#>
 PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
 PREFIX wd: <http://www.wikidata.org/entity/>
 PREFIX wdt: <http://www.wikidata.org/prop/direct/>
-#title: Top 30 authors reporting the most natural products (sample of 10,000).
+PREFIX wikibase: <http://wikiba.se/ontology#>
+#title: Top 30 authors reporting the most natural products (from 10,000 compound-taxon pairs).
 #defaultView:BubbleChart
 SELECT ?author ?authorLabel ?nationalityLabel ?rgb (COUNT(DISTINCT ?compound) AS ?count) WHERE {
     {
         SELECT DISTINCT ?compound ?art WHERE {
             {
                 SELECT DISTINCT ?compound WHERE {
-                    ?compound wdt:P235 ?inchikey.
+                    ?compound wdt:P235 [] .
                     {
                         SELECT ?compound WHERE {
-                            ?compound wdt:P703 ?taxon_with_compound .
+                            ?compound wdt:P703 [] .
                         }
                         LIMIT 10000
                     }
                 }
             }
-            ?compound p:P703 ?stmt.
-            ?stmt (prov:wasDerivedFrom/pr:P248) ?art.
+            ?compound p:P703 ?stmt .
+            FILTER NOT EXISTS { ?stmt wikibase:rank wikibase:DeprecatedRank . }
+            ?stmt (prov:wasDerivedFrom/pr:P248) ?art .
         }
     }
     SERVICE <https://query-scholarly-next.wikidata.org/sparql> {
-      ?art wdt:P50 ?author.
+      ?art wdt:P50 ?author .
     }
-    ?author wdt:P21 ?gender;
-    wdt:P27 ?nationality.
+    ?author wdt:P21 ?gender ;
+            wdt:P27 ?nationality .
     BIND(IF(?gender = wd:Q6581097, "2994D2", "D71D62") AS ?rgb)
     OPTIONAL {
         ?author rdfs:label ?authorLabel .

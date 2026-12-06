@@ -16,6 +16,7 @@ PREFIX prov: <http://www.w3.org/ns/prov#>
 PREFIX ps: <http://www.wikidata.org/prop/statement/>
 PREFIX wd: <http://www.wikidata.org/entity/>
 PREFIX wdt: <http://www.wikidata.org/prop/direct/>
+PREFIX wikibase: <http://wikiba.se/ontology#>
 #title: Siderophores found in taxa (limited to 1000 results).
 SELECT DISTINCT ?compound ?compound_smiles ?compound_inchikey ?taxon ?taxon_name ?reference ?reference_doi WHERE {
     VALUES ?siderophores {
@@ -26,9 +27,10 @@ SELECT DISTINCT ?compound ?compound_smiles ?compound_inchikey ?taxon ?taxon_name
     ?compound wdt:P235 ?compound_inchikey;    # get the inchikey
     wdt:P233 ?compound_smiles;                 # get the smiles
     wdt:P2868 ?siderophores;
-    p:P703[                                     # statement found in taxon
-    ps:P703 ?taxon;                             # get the taxon
-    (prov:wasDerivedFrom/pr:P248) ?reference ]. # get the reference
+    p:P703 ?statement.                         # statement found in taxon
+    ?statement ps:P703 ?taxon;                 # get the taxon
+    (prov:wasDerivedFrom/pr:P248) ?reference.  # get the reference
+    FILTER NOT EXISTS { ?statement wikibase:rank wikibase:DeprecatedRank . }
     ?taxon wdt:P225 ?taxon_name.                # get the taxon scientific name
     SERVICE <https://query-scholarly-next.wikidata.org/sparql> {
       ?reference wdt:P356 ?reference_doi.       # get the reference DOI
@@ -39,5 +41,5 @@ LIMIT 1000
     schema:target <https://query-next.wikidata.org/sparql> ;
     spex:federatesWith <https://query-scholarly-next.wikidata.org/sparql> ;
     dcterms:license <https://creativecommons.org/publicdomain/zero/1.0/> ;
-    schema:keywords "natural products" , "scholarly subgraph" ;
+    schema:keywords "natural products" , "scholarly subgraph" , "references" ;
     dc:creator "Lotus Contributors" .

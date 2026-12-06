@@ -6,14 +6,13 @@
 @prefix sh: <http://www.w3.org/ns/shacl#> .
 
 ex:wd_chemical_classes_smiles_canonical a sh:SPARQLExecutable , sh:SPARQLSelectExecutable ;
-    rdfs:comment "Chemical classes defined by canonical SMILES."@en ;
+    rdfs:comment "Chemical classes defined by canonical SMILES, without isomeric SMILES."@en ;
     sh:prefixes _:sparql_examples_prefixes ;
     sh:select """
-PREFIX p: <http://www.wikidata.org/prop/>
 PREFIX wd: <http://www.wikidata.org/entity/>
 PREFIX wdt: <http://www.wikidata.org/prop/direct/>
-#title: Chemical classes defined by canonical SMILES
-SELECT * WHERE {
+#title: Chemical classes defined by canonical SMILES, without isomeric SMILES
+SELECT DISTINCT ?class ?instance ?structure WHERE {
     VALUES ?instance {
         wd:Q15711994 # group of isomeric entities
         wd:Q17339814 # group or class of chemical substances
@@ -28,10 +27,10 @@ SELECT * WHERE {
     }
     ?class wdt:P31 ?instance.
     ?class wdt:P233 ?structure.
-    FILTER NOT EXISTS { ?class p:P2017 [] . }
+    FILTER NOT EXISTS { ?class wdt:P2017 [] . }
 }
 """ ;
     schema:target <https://query-next.wikidata.org/sparql> ;
     dcterms:license <https://creativecommons.org/publicdomain/zero/1.0/> ;
-    schema:keywords "chemical classes" , "identifiers" ;
+    schema:keywords "chemical classes" , "stereochemistry" , "identifiers" ;
     dc:creator "Lotus Contributors" .

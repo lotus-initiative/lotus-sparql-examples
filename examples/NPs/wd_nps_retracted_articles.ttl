@@ -14,7 +14,7 @@ PREFIX pq: <http://www.wikidata.org/prop/qualifier/>
 PREFIX ps: <http://www.wikidata.org/prop/statement/>
 PREFIX wd: <http://www.wikidata.org/entity/>
 PREFIX wdt: <http://www.wikidata.org/prop/direct/>
-#title: List all compound-taxon pairs deprecated due to retracted papers
+#title: List all compound-taxon pairs deprecated due to retracted papers.
 SELECT DISTINCT ?compound ?compound_inchikey ?taxon ?taxon_name
 WHERE {
     ?compound wdt:P235 ?compound_inchikey;

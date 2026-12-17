@@ -6,21 +6,16 @@ Unresolved scientific or curation policy questions requiring domain-owner decisi
 
 - **Question:** Which exact taxonomic clades should define marine natural products in `examples/NPs/wd_nps_source_marine_scholarly_subgraph.ttl`?
 - **Options:**
-  1. Replace `wd:Q152` (paraphyletic common-name item with only 39 `P171*` descendants) with monophyletic marine clades (e.g., Actinopteri, Chondrichthyes, Cephalopoda, Crustacea, Echinodermata, Porifera, Anthozoa, Rhodophyta, Phaeophyceae) and add habitat/environment filters where available.
+  1. Replace `wd:Q152` (paraphyletic common-name item with few `P171*` descendants in Wikidata; the current count is produced by [wd_maintenance_taxon_descendant_count.ttl](examples/Maintenance/wd_maintenance_taxon_descendant_count.ttl) and should be re-run before deciding) with monophyletic marine clades (e.g., Actinopteri, Chondrichthyes, Cephalopoda, Crustacea, Echinodermata, Porifera, Anthozoa, Rhodophyta, Phaeophyceae) and add habitat/environment filters where available.
   2. Keep the six historical clades (`wd:Q152`, `wd:Q93315`, `wd:Q103169`, `wd:Q264543`, `wd:Q18960`, `wd:Q28524`) as a representative multi-clade example.
 - **Consequence of each:** Option 1 increases recall for marine metazoans and brown algae; Option 2 preserves historical query outputs while avoiding overclaiming in the title/comment (which now explicitly list the six clades).
 - **Recommendation:** Adopt Option 1 by replacing `wd:Q152` with Actinopteri (`wd:Q156893`) + Chondrichthyes (`wd:Q25371`) and adding Echinodermata/Anthozoa/Phaeophyceae after verifying Wikidata taxonomy coverage.
 - **Affected code:** [wd_nps_source_marine_scholarly_subgraph.ttl](examples/NPs/wd_nps_source_marine_scholarly_subgraph.ttl)
 
-## H-04 — QuickStatement action for retracted multi-reference claims in `wd_maintenance_nps_retracted_remove`
+## H-04 — QuickStatement action for retracted multi-reference claims in `wd_maintenance_nps_retracted_remove` (resolved)
 
-- **Question:** Should `examples/Maintenance/wd_maintenance_nps_retracted_remove.ttl` emit `-STATEMENT` (deleting the entire `P703` statement, including non-retracted references) or output individual statement + retracted-reference pairs for reference-level removal?
-- **Options:**
-  1. Output `(?compound ?statement ?taxon ?reference)` or QuickStatements reference-removal syntax rather than `-STATEMENT` so valid co-references are preserved.
-  2. Keep `-STATEMENT` only for statements where *all* `pr:P248` references are retracted (`FILTER NOT EXISTS { ... non-retracted reference ... }`).
-- **Consequence of each:** Current `-STATEMENT` deletes valid references whenever a statement has both a retracted and a non-retracted reference; Option 2 prevents data loss while keeping automated QuickStatements output.
-- **Recommendation:** Option 2 (restrict `-STATEMENT` to statements with no valid remaining reference, or emit statement+reference tuples for manual review).
-- **Affected code:** [wd_maintenance_nps_retracted_remove.ttl](examples/Maintenance/wd_maintenance_nps_retracted_remove.ttl)
+- **Resolution:** Option 2 was implemented. [wd_maintenance_nps_retracted_remove.ttl](examples/Maintenance/wd_maintenance_nps_retracted_remove.ttl) now emits `-STATEMENT` only for statements with more than one reference node where every reference node cites a retracted article (`pr:P248` to an instance of `wd:Q45182324`). Statements that also carry a non-retracted reference (or a reference without `pr:P248`) are no longer output, so valid co-references are not deleted; their retracted references still need reference-level removal by hand.
+- **Not yet verified:** the rewritten query passes the offline syntax/SHACL validator but has not been run against the live Wikidata endpoints; review its output before running it in QuickStatements.
 
 ## H-05 — Unit normalization and external mass validation scope in `wd_maintenance_chemicals_*_incorrect_mass`
 

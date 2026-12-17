@@ -7,7 +7,7 @@
 @prefix spex: <https://purl.expasy.org/sparql-examples/ontology#> .
 
 ex:wd_maintenance_nps_retracted_remove a sh:SPARQLExecutable , sh:SPARQLSelectExecutable ;
-    rdfs:comment "Remove entire compound-taxon statements with multiple references (at least one retracted)."@en ;
+    rdfs:comment "Remove compound-taxon statements with multiple references where every reference cites a retracted article. Statements that also carry a non-retracted reference are not output, so valid co-references are never deleted (handle the retracted reference of those manually). Review the output before running it in QuickStatements."@en ;
     sh:prefixes _:sparql_examples_prefixes ;
     sh:select """
 PREFIX p: <http://www.wikidata.org/prop/>
@@ -17,8 +17,8 @@ PREFIX ps: <http://www.wikidata.org/prop/statement/>
 PREFIX wd: <http://www.wikidata.org/entity/>
 PREFIX wdt: <http://www.wikidata.org/prop/direct/>
 PREFIX wikibase: <http://wikiba.se/ontology#>
-#title: Remove entire compound-taxon statements with multiple references (at least one retracted)
-SELECT DISTINCT
+#title: Remove compound-taxon statements with multiple references, all of them retracted
+SELECT
   (CONCAT(
     "-STATEMENT | ",
     STRAFTER(STR(?compound), "http://www.wikidata.org/entity/"),
@@ -26,23 +26,34 @@ SELECT DISTINCT
     STRAFTER(STR(?statement), "-")
   ) AS ?quickstatement)
 WHERE {
-    ?compound p:P703 ?statement.
-    ?statement ps:P703 ?taxon;
-               prov:wasDerivedFrom ?refNode1.
-    ?refNode1 pr:P248 ?reference.
-    FILTER NOT EXISTS { ?statement wikibase:rank wikibase:DeprecatedRank . }
-    ?compound wdt:P235 [].
-    ?taxon wdt:P225 [].
-    SERVICE <https://query-scholarly-next.wikidata.org/sparql> {
+  # Candidate statements: at least one reference cites a retracted article.
+  {
+    SELECT DISTINCT ?compound ?statement WHERE {
+      ?compound p:P703 ?statement.
+      ?statement ps:P703 ?taxon;
+                 prov:wasDerivedFrom/pr:P248 ?reference.
+      FILTER NOT EXISTS { ?statement wikibase:rank wikibase:DeprecatedRank . }
+      ?compound wdt:P235 [].
+      ?taxon wdt:P225 [].
+      SERVICE <https://query-scholarly-next.wikidata.org/sparql> {
         ?reference wdt:P31 wd:Q45182324.
+      }
     }
-
-    # Only statements with multiple references
-    FILTER EXISTS {
-      ?statement prov:wasDerivedFrom ?refNode2.
-      FILTER(?refNode2 != ?refNode1)
+  }
+  # Every reference node of the statement (including ones without P248).
+  ?statement prov:wasDerivedFrom ?refNode.
+  # Mark the reference nodes that cite a retracted article.
+  OPTIONAL {
+    ?refNode pr:P248 ?retractedSource.
+    SERVICE <https://query-scholarly-next.wikidata.org/sparql> {
+      ?retractedSource wdt:P31 wd:Q45182324.
     }
+    BIND(?refNode AS ?retractedRefNode)
+  }
 }
+GROUP BY ?compound ?statement
+# Multiple references, and all of them retracted: no valid reference is lost.
+HAVING (COUNT(DISTINCT ?refNode) > 1 && COUNT(DISTINCT ?refNode) = COUNT(DISTINCT ?retractedRefNode))
 """ ;
     schema:target <https://query-next.wikidata.org/sparql> ;
     spex:federatesWith <https://query-scholarly-next.wikidata.org/sparql> ;

@@ -1,78 +1,390 @@
-<script src="https://cdn.jsdelivr.net/npm/fuse.js@7.0.0/dist/fuse.min.js"></script>
 <script>
-// Client-side search across all examples, backed by /search-index.json
-// (generated at build time from each resource's index.md) and Fuse.js
-// for fuzzy matching entirely in the browser.
+// Zero-dependency CSR inverted-trigram + prefix + BM25 client-side search
+// with a pre-allocated 20-element DOM pool and keyboard navigation.
 (function () {
-  var input = document.getElementById('site-search-input');
-  var results = document.getElementById('site-search-results');
-  if (!input || !results || typeof Fuse === 'undefined') {
+// BEGIN_KERNEL:trigram_bm25
+function createTrigramBm25Index(docs) {
+  const n = docs.length;
+  const titles = new Array(n);
+  const titlesLower = new Array(n);
+  const resources = new Array(n);
+  const urls = new Array(n);
+  const ids = new Array(n);
+  const docLengths = new Uint16Array(n);
+  const docTrigramCounts = new Uint16Array(n);
+
+  const termPostingLists = new Map();
+  const trigramPostingLists = new Map();
+
+  let totalLen = 0;
+
+  function tokenize(str) {
+    return str.toLowerCase().split(/[^a-z0-9]+/).filter((t) => t.length > 0);
+  }
+
+  function extractTrigrams(str) {
+    const clean = str.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+    const out = new Set();
+    if (clean.length < 3) {
+      if (clean.length > 0) out.add(clean);
+      return out;
+    }
+    for (let i = 0; i <= clean.length - 3; i++) {
+      out.add(clean.slice(i, i + 3));
+    }
+    return out;
+  }
+
+  for (let i = 0; i < n; i++) {
+    const d = docs[i];
+    const title = d.title || '';
+    const resource = d.resource || '';
+    const id = d.id || '';
+    titles[i] = title;
+    titlesLower[i] = title.toLowerCase();
+    resources[i] = resource;
+    urls[i] = d.url || '';
+    ids[i] = id;
+
+    const fieldText = `${title} ${id} ${resource}`;
+    const tokens = tokenize(fieldText);
+    docLengths[i] = Math.min(65535, tokens.length);
+    totalLen += tokens.length;
+
+    const titleTokens = new Set(tokenize(title));
+    const idTokens = new Set(tokenize(id));
+    const resTokens = new Set(tokenize(resource));
+    const docTerms = new Set([...titleTokens, ...idTokens, ...resTokens]);
+    docTerms.forEach((tok) => {
+      let list = termPostingLists.get(tok);
+      if (!list) {
+        list = [];
+        termPostingLists.set(tok, list);
+      }
+      let tf = 0;
+      if (titleTokens.has(tok)) tf += 3.0;
+      if (idTokens.has(tok)) tf += 2.5;
+      if (resTokens.has(tok)) tf += 1.5;
+      list.push(i, Math.round(tf * 2));
+    });
+
+    const trigrams = extractTrigrams(fieldText);
+    docTrigramCounts[i] = Math.min(65535, trigrams.size);
+    trigrams.forEach((g) => {
+      let list = trigramPostingLists.get(g);
+      if (!list) {
+        list = [];
+        trigramPostingLists.set(g, list);
+      }
+      list.push(i);
+    });
+  }
+
+  const avgDl = n > 0 ? totalLen / n : 1.0;
+
+  // Pack trigram postings into contiguous CSR Uint32Array buffers
+  const triKeys = Array.from(trigramPostingLists.keys());
+  const triMap = new Map();
+  const triOffsets = new Uint32Array(triKeys.length + 1);
+  let totalTriPostings = 0;
+  for (let i = 0; i < triKeys.length; i++) {
+    const arr = trigramPostingLists.get(triKeys[i]);
+    triMap.set(triKeys[i], i);
+    triOffsets[i] = totalTriPostings;
+    totalTriPostings += arr.length;
+  }
+  triOffsets[triKeys.length] = totalTriPostings;
+  const triPostings = new Uint32Array(totalTriPostings);
+  for (let i = 0; i < triKeys.length; i++) {
+    const arr = trigramPostingLists.get(triKeys[i]);
+    const base = triOffsets[i];
+    for (let j = 0; j < arr.length; j++) {
+      triPostings[base + j] = arr[j];
+    }
+  }
+
+  // Pack term postings into CSR Uint32Array (pairs: docId, doubledWeight)
+  const termKeys = Array.from(termPostingLists.keys()).sort();
+  const termMap = new Map();
+  const termOffsets = new Uint32Array(termKeys.length + 1);
+  const termIdf = new Float64Array(termKeys.length);
+  let totalTermPostings = 0;
+  for (let i = 0; i < termKeys.length; i++) {
+    const arr = termPostingLists.get(termKeys[i]);
+    const df = arr.length >> 1;
+    termMap.set(termKeys[i], i);
+    termOffsets[i] = totalTermPostings;
+    termIdf[i] = Math.log(1.0 + (n - df + 0.5) / (df + 0.5));
+    totalTermPostings += arr.length;
+  }
+  termOffsets[termKeys.length] = totalTermPostings;
+  const termPostings = new Uint32Array(totalTermPostings);
+  for (let i = 0; i < termKeys.length; i++) {
+    const arr = termPostingLists.get(termKeys[i]);
+    const base = termOffsets[i];
+    for (let j = 0; j < arr.length; j++) {
+      termPostings[base + j] = arr[j];
+    }
+  }
+
+  // Pre-allocated zero-allocation query workspace buffers
+  const scores = new Float64Array(n);
+  const trigramHits = new Uint16Array(n);
+  const touchedDocs = new Uint32Array(n);
+  const touchedFlag = new Uint8Array(n);
+
+  function lowerBound(arr, target) {
+    let lo = 0;
+    let hi = arr.length;
+    while (lo < hi) {
+      const mid = (lo + hi) >>> 1;
+      if (arr[mid] < target) lo = mid + 1;
+      else hi = mid;
+    }
+    return lo;
+  }
+
+  const K1 = 1.2;
+  const B = 0.75;
+  const DICE_THRESHOLD = 0.28;
+  const DICE_WEIGHT = 1.25;
+
+  function search(rawQuery, topK) {
+    const limit = topK || 20;
+    if (n === 0 || !rawQuery) return [];
+    const q = rawQuery.trim().toLowerCase();
+    if (q.length < 2) return [];
+
+    let touchedCount = 0;
+    const qTokens = tokenize(q);
+
+    // 1. Exact & prefix BM25 scoring over sorted term CSR dictionary
+    for (let ti = 0; ti < qTokens.length; ti++) {
+      const qt = qTokens[ti];
+      const exactId = termMap.get(qt);
+      if (exactId !== undefined) {
+        const idf = termIdf[exactId];
+        const s = termOffsets[exactId];
+        const e = termOffsets[exactId + 1];
+        for (let p = s; p < e; p += 2) {
+          const docId = termPostings[p];
+          const tf = termPostings[p + 1] * 0.5;
+          const dl = docLengths[docId];
+          const bm25 = idf * ((tf * (K1 + 1.0)) / (tf + K1 * (1.0 - B + B * (dl / avgDl))));
+          if (touchedFlag[docId] === 0) {
+            touchedFlag[docId] = 1;
+            touchedDocs[touchedCount++] = docId;
+          }
+          scores[docId] += bm25 * 1.4;
+        }
+      }
+      if (qt.length >= 2) {
+        let idx = lowerBound(termKeys, qt);
+        let prefixMatches = 0;
+        while (idx < termKeys.length && termKeys[idx].startsWith(qt) && prefixMatches < 24) {
+          if (idx !== exactId) {
+            const idf = termIdf[idx];
+            const s = termOffsets[idx];
+            const e = termOffsets[idx + 1];
+            for (let p = s; p < e; p += 2) {
+              const docId = termPostings[p];
+              const tf = termPostings[p + 1] * 0.5;
+              const dl = docLengths[docId];
+              const bm25 = idf * ((tf * (K1 + 1.0)) / (tf + K1 * (1.0 - B + B * (dl / avgDl))));
+              if (touchedFlag[docId] === 0) {
+                touchedFlag[docId] = 1;
+                touchedDocs[touchedCount++] = docId;
+              }
+              scores[docId] += bm25 * 0.9;
+            }
+          }
+          idx++;
+          prefixMatches++;
+        }
+      }
+    }
+
+    // 2. Inverted CSR trigram candidate generation & Sørensen–Dice accumulation
+    const qGrams = extractTrigrams(q);
+    const qGramCount = qGrams.size;
+    if (qGramCount > 0) {
+      qGrams.forEach((g) => {
+        const gid = triMap.get(g);
+        if (gid === undefined) return;
+        const s = triOffsets[gid];
+        const e = triOffsets[gid + 1];
+        for (let p = s; p < e; p++) {
+          const docId = triPostings[p];
+          if (touchedFlag[docId] === 0) {
+            touchedFlag[docId] = 1;
+            touchedDocs[touchedCount++] = docId;
+          }
+          trigramHits[docId]++;
+        }
+      });
+    }
+
+    // 3. Finalize scores on touched candidates only (O(|touched|))
+    const ranked = [];
+    for (let i = 0; i < touchedCount; i++) {
+      const docId = touchedDocs[i];
+      let sc = scores[docId];
+      const th = trigramHits[docId];
+      if (th > 0 && qGramCount > 0) {
+        const dice = (2.0 * th) / (qGramCount + docTrigramCounts[docId]);
+        if (dice >= DICE_THRESHOLD || sc > 0) {
+          sc += DICE_WEIGHT * dice;
+        }
+      }
+      if (sc > 0) {
+        if (titlesLower[docId].includes(q)) {
+          sc += 1.0;
+        }
+        ranked.push({
+          idx: docId,
+          score: sc,
+          title: titles[docId],
+          url: urls[docId],
+          resource: resources[docId],
+          id: ids[docId]
+        });
+      }
+      // Clear scratch buffers in place for next query
+      scores[docId] = 0.0;
+      trigramHits[docId] = 0;
+      touchedFlag[docId] = 0;
+    }
+
+    ranked.sort((a, b) => (b.score !== a.score ? b.score - a.score : a.title.localeCompare(b.title)));
+    return ranked.length > limit ? ranked.slice(0, limit) : ranked;
+  }
+
+  return {
+    docCount: n,
+    termCount: termKeys.length,
+    trigramCount: triKeys.length,
+    search
+  };
+}
+// END_KERNEL:trigram_bm25
+
+  const input = document.getElementById('site-search-input');
+  const results = document.getElementById('site-search-results');
+  if (!input || !results) {
     return;
   }
 
-  var fuse = null;
+  const MAX_RESULTS = 20;
+  const pool = [];
+  const poolFrag = document.createDocumentFragment();
+  for (let i = 0; i < MAX_RESULTS; i++) {
+    const li = document.createElement('li');
+    li.hidden = true;
+    const a = document.createElement('a');
+    const titleSpan = document.createElement('span');
+    titleSpan.className = 'site-search__title';
+    const resSpan = document.createElement('span');
+    resSpan.className = 'site-search__resource';
+    a.appendChild(titleSpan);
+    a.appendChild(resSpan);
+    li.appendChild(a);
+    poolFrag.appendChild(li);
+    pool.push({ li, a, titleSpan, resSpan });
+  }
+  results.appendChild(poolFrag);
 
-  fetch('{{ "/search-index.json" | relative_url }}')
-    .then(function (response) {
-      return response.json();
-    })
-    .then(function (data) {
-      fuse = new Fuse(data, {
-        keys: ['title', 'resource'],
-        threshold: 0.35,
-        ignoreLocation: true,
-        minMatchCharLength: 2
-      });
-    })
-    .catch(function () {
-      // Search silently stays disabled if the index failed to load.
-    });
+  let index = null;
+  let activeIdx = -1;
+  let visibleCount = 0;
 
-  function escapeHtml(text) {
-    var div = document.createElement('div');
-    div.textContent = text;
-    return div.innerHTML;
+  function hideResults() {
+    results.hidden = true;
+    activeIdx = -1;
+    for (let i = 0; i < visibleCount; i++) {
+      pool[i].a.classList.remove('is-active');
+      pool[i].li.hidden = true;
+    }
+    visibleCount = 0;
+  }
+
+  function setActive(nextIdx) {
+    if (activeIdx >= 0 && activeIdx < visibleCount) {
+      pool[activeIdx].a.classList.remove('is-active');
+    }
+    activeIdx = nextIdx;
+    if (activeIdx >= 0 && activeIdx < visibleCount) {
+      pool[activeIdx].a.classList.add('is-active');
+      pool[activeIdx].li.scrollIntoView({ block: 'nearest' });
+    }
   }
 
   function render(matches) {
-    results.innerHTML = '';
-    if (!matches.length) {
-      results.hidden = true;
+    const count = Math.min(MAX_RESULTS, matches.length);
+    if (count === 0) {
+      hideResults();
       return;
     }
-    matches.slice(0, 20).forEach(function (match) {
-      var li = document.createElement('li');
-      var a = document.createElement('a');
-      a.href = match.item.url;
-      a.innerHTML =
-        '<span class="site-search__title">' + escapeHtml(match.item.title) + '</span>' +
-        '<span class="site-search__resource">' + escapeHtml(match.item.resource) + '</span>';
-      li.appendChild(a);
-      results.appendChild(li);
-    });
+    for (let i = 0; i < count; i++) {
+      const m = matches[i];
+      const slot = pool[i];
+      slot.a.href = m.url;
+      slot.a.classList.remove('is-active');
+      slot.titleSpan.textContent = m.title;
+      slot.resSpan.textContent = m.resource;
+      slot.li.hidden = false;
+    }
+    for (let i = count; i < visibleCount; i++) {
+      pool[i].a.classList.remove('is-active');
+      pool[i].li.hidden = true;
+    }
+    visibleCount = count;
+    activeIdx = -1;
     results.hidden = false;
   }
 
+  fetch('{{ "/search-index.json" | relative_url }}')
+    .then(function (response) {
+      if (!response.ok) {
+        throw new Error('HTTP ' + response.status);
+      }
+      return response.json();
+    })
+    .then(function (data) {
+      index = createTrigramBm25Index(data);
+      input.disabled = false;
+    })
+    .catch(function () {
+      input.placeholder = 'Search unavailable';
+    });
+
   input.addEventListener('input', function () {
-    var query = input.value.trim();
-    if (!fuse || query.length < 2) {
-      results.hidden = true;
-      results.innerHTML = '';
+    const query = input.value.trim();
+    if (!index || query.length < 2) {
+      hideResults();
       return;
     }
-    render(fuse.search(query));
+    render(index.search(query, MAX_RESULTS));
   });
 
   input.addEventListener('keydown', function (event) {
     if (event.key === 'Escape') {
-      results.hidden = true;
+      hideResults();
       input.blur();
+    } else if (event.key === 'ArrowDown' && visibleCount > 0) {
+      event.preventDefault();
+      setActive((activeIdx + 1) % visibleCount);
+    } else if (event.key === 'ArrowUp' && visibleCount > 0) {
+      event.preventDefault();
+      setActive(activeIdx <= 0 ? visibleCount - 1 : activeIdx - 1);
+    } else if (event.key === 'Enter' && activeIdx >= 0 && activeIdx < visibleCount) {
+      event.preventDefault();
+      pool[activeIdx].a.click();
     }
   });
 
   document.addEventListener('click', function (event) {
     if (!event.target.closest('.site-search')) {
-      results.hidden = true;
+      hideResults();
     }
   });
 })();

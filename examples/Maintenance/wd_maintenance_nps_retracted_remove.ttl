@@ -29,15 +29,15 @@ WHERE {
   # Candidate statements: at least one reference cites a retracted article.
   {
     SELECT DISTINCT ?compound ?statement WHERE {
-      ?compound p:P703 ?statement.
-      ?statement ps:P703 ?taxon;
-                 prov:wasDerivedFrom/pr:P248 ?reference.
-      FILTER NOT EXISTS { ?statement wikibase:rank wikibase:DeprecatedRank . }
-      ?compound wdt:P235 [].
-      ?taxon wdt:P225 [].
       SERVICE <https://query-scholarly-next.wikidata.org/sparql> {
         ?reference wdt:P31 wd:Q45182324.
       }
+      ?statement prov:wasDerivedFrom/pr:P248 ?reference ;
+                 ps:P703 ?taxon .
+      FILTER NOT EXISTS { ?statement wikibase:rank wikibase:DeprecatedRank . }
+      ?compound p:P703 ?statement ;
+                wdt:P235 [] .
+      ?taxon wdt:P225 [] .
     }
   }
   # Every reference node of the statement (including ones without P248).

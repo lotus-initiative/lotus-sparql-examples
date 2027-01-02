@@ -55,6 +55,23 @@ jobs:
           source: ./
           destination: ./_site
 
+      - name: Check search titles and links against the queries
+        run: |
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+
+          site = Path("_site")
+          rows = json.loads((site / "search-index.json").read_text())
+          titles = {row["url"].split("/examples/")[-1]: row["title"] for row in rows}
+          queries = list(Path("examples").glob("*/*.ttl"))
+          assert len(titles) == len(queries) == len(rows)
+          for query in queries:
+              page = query.with_suffix(".html")
+              title = next(line.removeprefix("#title: ") for line in query.read_text().splitlines() if line.startswith("#title: "))
+              assert (site / page).is_file() and titles[str(page.relative_to("examples"))] == title, page
+          PY
+
       - name: Upload artifact
         uses: actions/upload-pages-artifact@7b1f4a764d45c48632c6b24a0339c27f5614fb0b # v4
 

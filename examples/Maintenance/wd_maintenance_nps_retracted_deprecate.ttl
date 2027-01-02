@@ -26,17 +26,17 @@ SELECT DISTINCT
     " | R- | P2241 | Q77253277"
   ) AS ?quickstatement)
 WHERE {
-    ?compound p:P703 ?statement.
-    ?statement ps:P703 ?taxon;
-               prov:wasDerivedFrom [
-                 pr:P248 ?reference
-               ].
-    FILTER NOT EXISTS { ?statement wikibase:rank wikibase:DeprecatedRank . }
-    ?compound wdt:P235 [].
-    ?taxon wdt:P225 [].
     SERVICE <https://query-scholarly-next.wikidata.org/sparql> {
         ?reference wdt:P31 wd:Q45182324.
     }
+    ?statement prov:wasDerivedFrom [
+                 pr:P248 ?reference
+               ] ;
+               ps:P703 ?taxon .
+    FILTER NOT EXISTS { ?statement wikibase:rank wikibase:DeprecatedRank . }
+    ?compound p:P703 ?statement ;
+              wdt:P235 [] .
+    ?taxon wdt:P225 [] .
 
     # Only statements with exactly one reference
     FILTER NOT EXISTS {

@@ -1,51 +1,390 @@
-<script src="https://rdf.js.org/comunica-browser/versions/v5/engines/query-sparql/comunica-browser.js"></script>
 <script>
-// Turns each resource's plain "Examples" list into a filterable table, with
-// Keywords and Federated columns (and a "federated with whom" filter) read
-// live from the linked .ttl file's own RDF (schema:keywords,
-// spex:federatesWith) using Comunica as a real SPARQL engine over the
-// RDF/JS data model — no build-time plugin or generated data file needed,
-// and it stays correct as examples/*.ttl changes.
-//
-// Loaded from the rdfjs/comunica-browser prebuilt bundle (global `Comunica`)
-// rather than importing the npm package from a generic ESM CDN: Comunica
-// pulls in winston (via componentsjs) for its internal actor wiring, and
-// generic on-the-fly ESM bundlers (esm.sh, jsdelivr +esm) mis-transpile its
-// Node stream polyfills, crashing with "class constructors must be invoked
-// with 'new'" before any of our code runs. The prebuilt bundle is webpacked
-// specifically for the browser and doesn't have that problem.
+// Zero-dependency metadata table hydrated from one HTTP fetch of /all.ttl
+// (with per-row fallback) using the finite-state Turtle 1.1 parser below.
 (function () {
+// BEGIN_KERNEL:turtle_soa
+function parseCatalogTurtle(text) {
+  const RDF_TYPE = 'http://www.w3.org/1999/02/22-rdf-syntax-ns#type';
+  const RDF_HTML = 'http://www.w3.org/1999/02/22-rdf-syntax-ns#HTML';
+  const RDFS_COMMENT = 'http://www.w3.org/2000/01/rdf-schema#comment';
+  const SCHEMA_KEYWORDS = 'https://schema.org/keywords';
+  const SPEX_FED = 'https://purl.expasy.org/sparql-examples/ontology#federatesWith';
+  const SH_EXEC = 'http://www.w3.org/ns/shacl#SPARQLExecutable';
+
+  const len = text.length;
+  const prefixes = Object.create(null);
+  const subjects = new Map();
+
+  function skipWsAndComments(pos) {
+    while (pos < len) {
+      const c = text.charCodeAt(pos);
+      if (c <= 32) {
+        pos++;
+      } else if (c === 35) {
+        const nl = text.indexOf('\n', pos + 1);
+        pos = nl < 0 ? len : nl + 1;
+      } else {
+        break;
+      }
+    }
+    return pos;
+  }
+
+  function decodeEscapes(raw) {
+    if (raw.indexOf('\\') < 0) return raw;
+    return raw.replace(
+      /\\u([0-9A-Fa-f]{4})|\\U([0-9A-Fa-f]{8})|\\([nrtbf"'\\])/g,
+      (_, u4, u8, s) => {
+        if (u4) return String.fromCharCode(parseInt(u4, 16));
+        if (u8) return String.fromCodePoint(parseInt(u8, 16));
+        switch (s) {
+          case 'n': return '\n';
+          case 'r': return '\r';
+          case 't': return '\t';
+          case 'b': return '\b';
+          case 'f': return '\f';
+          default: return s;
+        }
+      }
+    );
+  }
+
+  function readIri(pos) {
+    const end = text.indexOf('>', pos + 1);
+    if (end < 0) return { value: '', next: len };
+    return { value: text.slice(pos + 1, end), next: end + 1 };
+  }
+
+  function readString(pos) {
+    const q = text.charCodeAt(pos);
+    const isTriple =
+      pos + 2 < len &&
+      text.charCodeAt(pos + 1) === q &&
+      text.charCodeAt(pos + 2) === q;
+    const ch = String.fromCharCode(q);
+    if (isTriple) {
+      const delim = ch + ch + ch;
+      const start = pos + 3;
+      let scan = start;
+      while (scan < len) {
+        const hit = text.indexOf(delim, scan);
+        if (hit < 0) return { value: decodeEscapes(text.slice(start)), next: len };
+        let bs = 0;
+        let k = hit - 1;
+        while (k >= start && text.charCodeAt(k) === 92) {
+          bs++;
+          k--;
+        }
+        if ((bs & 1) === 0) {
+          return { value: decodeEscapes(text.slice(start, hit)), next: hit + 3 };
+        }
+        scan = hit + 1;
+      }
+      return { value: decodeEscapes(text.slice(start)), next: len };
+    }
+    const start = pos + 1;
+    let scan = start;
+    while (scan < len) {
+      const hit = text.indexOf(ch, scan);
+      if (hit < 0) return { value: decodeEscapes(text.slice(start)), next: len };
+      let bs = 0;
+      let k = hit - 1;
+      while (k >= start && text.charCodeAt(k) === 92) {
+        bs++;
+        k--;
+      }
+      if ((bs & 1) === 0) {
+        return { value: decodeEscapes(text.slice(start, hit)), next: hit + 1 };
+      }
+      scan = hit + 1;
+    }
+    return { value: decodeEscapes(text.slice(start)), next: len };
+  }
+
+  function isPnameChar(c) {
+    return (
+      (c >= 65 && c <= 90) ||
+      (c >= 97 && c <= 122) ||
+      (c >= 48 && c <= 57) ||
+      c === 95 || c === 45 || c === 58 || c === 46
+    );
+  }
+
+  function readWord(pos) {
+    let end = pos;
+    while (end < len && isPnameChar(text.charCodeAt(end))) {
+      end++;
+    }
+    return { value: text.slice(pos, end), next: end };
+  }
+
+  function expand(term) {
+    const colon = term.indexOf(':');
+    if (colon < 0) return term;
+    const pfx = term.slice(0, colon);
+    const local = term.slice(colon + 1);
+    const ns = prefixes[pfx];
+    return ns !== undefined ? ns + local : term;
+  }
+
+  function canonicalKey(iri) {
+    let trimmed = iri;
+    while (trimmed.endsWith('/')) trimmed = trimmed.slice(0, -1);
+    const last = trimmed.lastIndexOf('/');
+    if (last <= 0) return trimmed;
+    const prev = trimmed.lastIndexOf('/', last - 1);
+    return prev < 0 ? trimmed.slice(last + 1) : trimmed.slice(prev + 1);
+  }
+
+  function ensureRecord(iri) {
+    let rec = subjects.get(iri);
+    if (!rec) {
+      rec = {
+        iri,
+        isExec: false,
+        comment: null,
+        commentIsHtml: false,
+        keywords: [],
+        federatesWith: []
+      };
+      subjects.set(iri, rec);
+    }
+    return rec;
+  }
+
+  function readTerm(pos) {
+    const c = text.charCodeAt(pos);
+    if (c === 60) {
+      const r = readIri(pos);
+      return { kind: 'iri', value: r.value, next: r.next };
+    }
+    if (c === 34 || c === 39) {
+      const r = readString(pos);
+      let next = r.next;
+      let lang = null;
+      let datatype = null;
+      if (next < len && text.charCodeAt(next) === 64) {
+        let j = next + 1;
+        while (j < len) {
+          const cj = text.charCodeAt(j);
+          if (
+            (cj >= 65 && cj <= 90) ||
+            (cj >= 97 && cj <= 122) ||
+            (cj >= 48 && cj <= 57) ||
+            cj === 45
+          ) {
+            j++;
+          } else {
+            break;
+          }
+        }
+        lang = text.slice(next + 1, j);
+        next = j;
+      } else if (next + 1 < len && text.charCodeAt(next) === 94 && text.charCodeAt(next + 1) === 94) {
+        const dtStart = next + 2;
+        if (text.charCodeAt(dtStart) === 60) {
+          const dr = readIri(dtStart);
+          datatype = dr.value;
+          next = dr.next;
+        } else {
+          const wr = readWord(dtStart);
+          datatype = expand(wr.value);
+          next = wr.next;
+        }
+      }
+      return { kind: 'lit', value: r.value, lang, datatype, next };
+    }
+    if (c === 91) {
+      // Skip balanced blank-node property list [...] cleanly
+      let depth = 1;
+      let p = pos + 1;
+      while (p < len && depth > 0) {
+        p = skipWsAndComments(p);
+        if (p >= len) break;
+        const ch = text.charCodeAt(p);
+        if (ch === 34 || ch === 39) {
+          p = readString(p).next;
+        } else if (ch === 60) {
+          p = readIri(p).next;
+        } else if (ch === 91) {
+          depth++;
+          p++;
+        } else if (ch === 93) {
+          depth--;
+          p++;
+        } else {
+          p++;
+        }
+      }
+      return { kind: 'bnode', value: '', next: p };
+    }
+    if (c === 40) {
+      // Skip balanced RDF collection (...)
+      let depth = 1;
+      let p = pos + 1;
+      while (p < len && depth > 0) {
+        p = skipWsAndComments(p);
+        if (p >= len) break;
+        const ch = text.charCodeAt(p);
+        if (ch === 34 || ch === 39) {
+          p = readString(p).next;
+        } else if (ch === 60) {
+          p = readIri(p).next;
+        } else if (ch === 40) {
+          depth++;
+          p++;
+        } else if (ch === 41) {
+          depth--;
+          p++;
+        } else {
+          p++;
+        }
+      }
+      return { kind: 'coll', value: '', next: p };
+    }
+    const w = readWord(pos);
+    if (w.next === pos) {
+      return { kind: 'other', value: '', next: pos + 1 };
+    }
+    return { kind: 'pname', value: w.value, next: w.next };
+  }
+
+  let pos = 0;
+  while (pos < len) {
+    pos = skipWsAndComments(pos);
+    if (pos >= len) break;
+    const ch = text.charCodeAt(pos);
+
+    // @prefix or @base directive
+    if (ch === 64) {
+      const dir = readWord(pos + 1);
+      const kw = dir.value.toLowerCase();
+      pos = skipWsAndComments(dir.next);
+      if (kw === 'prefix') {
+        const pfxTok = readWord(pos);
+        const pfx = pfxTok.value.endsWith(':') ? pfxTok.value.slice(0, -1) : pfxTok.value;
+        pos = skipWsAndComments(pfxTok.next);
+        if (pos < len && text.charCodeAt(pos) === 60) {
+          const iriTok = readIri(pos);
+          prefixes[pfx] = iriTok.value;
+          pos = skipWsAndComments(iriTok.next);
+        }
+      } else {
+        while (pos < len && text.charCodeAt(pos) !== 46) pos++;
+      }
+      if (pos < len && text.charCodeAt(pos) === 46) pos++;
+      continue;
+    }
+
+    // SPARQL-style PREFIX / BASE
+    if (ch === 80 || ch === 112 || ch === 66 || ch === 98) {
+      const w = readWord(pos);
+      const upper = w.value.toUpperCase();
+      if (upper === 'PREFIX') {
+        pos = skipWsAndComments(w.next);
+        const pfxTok = readWord(pos);
+        const pfx = pfxTok.value.endsWith(':') ? pfxTok.value.slice(0, -1) : pfxTok.value;
+        pos = skipWsAndComments(pfxTok.next);
+        if (pos < len && text.charCodeAt(pos) === 60) {
+          const iriTok = readIri(pos);
+          prefixes[pfx] = iriTok.value;
+          pos = iriTok.next;
+        }
+        continue;
+      }
+      if (upper === 'BASE') {
+        pos = skipWsAndComments(w.next);
+        if (pos < len && text.charCodeAt(pos) === 60) {
+          pos = readIri(pos).next;
+        }
+        continue;
+      }
+    }
+
+    // Subject term
+    const subj = readTerm(pos);
+    pos = subj.next;
+    let subjIri = null;
+    if (subj.kind === 'iri') {
+      subjIri = subj.value;
+    } else if (subj.kind === 'pname' && !subj.value.startsWith('_:')) {
+      subjIri = expand(subj.value);
+    }
+
+    // Predicate-object list terminated by '.'
+    let curPred = null;
+    while (pos < len) {
+      pos = skipWsAndComments(pos);
+      if (pos >= len) break;
+      const pc = text.charCodeAt(pos);
+      if (pc === 46) {
+        pos++;
+        break;
+      }
+      if (pc === 59) {
+        curPred = null;
+        pos++;
+        continue;
+      }
+      if (pc === 44) {
+        pos++;
+        continue;
+      }
+      if (curPred === null) {
+        const pt = readTerm(pos);
+        pos = pt.next;
+        if (pt.kind === 'iri') {
+          curPred = pt.value;
+        } else if (pt.kind === 'pname') {
+          curPred = pt.value === 'a' ? RDF_TYPE : expand(pt.value);
+        } else {
+          curPred = '';
+        }
+        continue;
+      }
+      const ot = readTerm(pos);
+      pos = ot.next;
+      if (subjIri !== null && curPred) {
+        if (curPred === RDF_TYPE) {
+          const objIri = ot.kind === 'iri' ? ot.value : (ot.kind === 'pname' ? expand(ot.value) : '');
+          if (objIri === SH_EXEC) {
+            ensureRecord(subjIri).isExec = true;
+          }
+        } else if (curPred === RDFS_COMMENT && ot.kind === 'lit') {
+          const rec = ensureRecord(subjIri);
+          if (rec.comment === null) {
+            rec.comment = ot.value;
+            rec.commentIsHtml = ot.datatype === RDF_HTML;
+          }
+        } else if (curPred === SCHEMA_KEYWORDS && ot.kind === 'lit') {
+          ensureRecord(subjIri).keywords.push(ot.value);
+        } else if (curPred === SPEX_FED && (ot.kind === 'iri' || ot.kind === 'pname')) {
+          const fedIri = ot.kind === 'iri' ? ot.value : expand(ot.value);
+          ensureRecord(subjIri).federatesWith.push(fedIri);
+        }
+      }
+    }
+  }
+
+  const result = new Map();
+  subjects.forEach((rec) => {
+    if (!rec.isExec) return;
+    const key = canonicalKey(rec.iri);
+    const meta = {
+      comment: rec.comment,
+      commentIsHtml: rec.commentIsHtml,
+      keywords: rec.keywords,
+      federatesWith: rec.federatesWith
+    };
+    result.set(key, meta);
+    result.set(rec.iri, meta);
+  });
+  return result;
+}
+// END_KERNEL:turtle_soa
 
 const PAGE_SIZE = 25;
-
-const META_QUERY = `
-PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
-PREFIX schema: <https://schema.org/>
-PREFIX spex: <https://purl.expasy.org/sparql-examples/ontology#>
-SELECT ?p ?o WHERE {
-  ?s ?p ?o .
-  FILTER(?p IN (rdfs:comment, schema:keywords, spex:federatesWith))
-}`;
-
-const engine = new Comunica.QueryEngine();
-
-async function fetchMetadata(ttlUrl) {
-  const bindingsStream = await engine.queryBindings(META_QUERY, { sources: [ttlUrl] });
-  const bindings = await bindingsStream.toArray();
-  const meta = { comment: null, keywords: [], federatesWith: [] };
-  bindings.forEach((b) => {
-    const p = b.get('p').value;
-    const o = b.get('o');
-    if (p === 'http://www.w3.org/2000/01/rdf-schema#comment') {
-      meta.comment = o.value;
-    } else if (p === 'https://schema.org/keywords') {
-      meta.keywords.push(o.value);
-    } else if (p === 'https://purl.expasy.org/sparql-examples/ontology#federatesWith') {
-      meta.federatesWith.push(o.value);
-    }
-  });
-  return meta;
-}
+const ALL_TTL_URL = '{{ "/all.ttl" | relative_url }}';
 
 function buildTable(list) {
   const items = Array.prototype.filter.call(list.children, (el) => el.tagName === 'LI');
@@ -53,8 +392,6 @@ function buildTable(list) {
     .map((li) => li.querySelector('a'))
     .filter((a) => a && /\.html?$/.test(a.getAttribute('href') || ''));
 
-  // Only resource-index pages have an "Examples" list of links like this;
-  // skip anything else (homepage grid, keyword lists on example pages).
   if (!entries.length || entries.length !== items.length) {
     return null;
   }
@@ -95,11 +432,12 @@ function buildTable(list) {
   table.appendChild(tbody);
 
   const rows = entries.map((a) => {
+    const href = a.getAttribute('href');
     const tr = document.createElement('tr');
 
     const exampleTd = document.createElement('td');
     const link = document.createElement('a');
-    link.href = a.getAttribute('href');
+    link.href = href;
     link.textContent = a.textContent;
     exampleTd.appendChild(link);
 
@@ -115,36 +453,25 @@ function buildTable(list) {
     tr.appendChild(federatedTd);
     tbody.appendChild(tr);
 
+    const absUrl = new URL(href.replace(/\.html?$/, '.ttl'), document.baseURI).href;
+    const cleanPath = absUrl.split('?')[0].split('#')[0].replace(/\.ttl$/, '');
+    const segs = cleanPath.split('/').filter(Boolean);
+    const key = segs.length >= 2 ? segs[segs.length - 2] + '/' + segs[segs.length - 1] : cleanPath;
+
     return {
       tr,
       exampleLink: link,
       keywordsTd,
       federatedTd,
-      // Comunica's `sources` needs an absolute URL; it won't resolve a
-      // root-relative href against the page location the way fetch() does.
-      ttlUrl: new URL(a.getAttribute('href').replace(/\.html?$/, '.ttl'), document.baseURI).href,
+      ttlUrl: absUrl,
+      key,
       keywords: [],
-      federatesWith: []
+      federatesWith: null
     };
   });
 
   list.replaceWith(table);
   return { table, rows, keywordFilter, federatedFilter };
-}
-
-function addOptionSorted(select, value, label, group, pinnedFirst) {
-  const parent = group || select;
-  const children = Array.from(parent.children);
-  if (children.some((o) => o.value === value)) {
-    return;
-  }
-  const option = document.createElement('option');
-  option.value = value;
-  option.textContent = label;
-  // Skip a pinned placeholder (e.g. "All keywords") so it always stays first.
-  const searchable = pinnedFirst ? children.slice(1) : children;
-  const next = searchable.find((o) => o.textContent.localeCompare(label) > 0);
-  parent.insertBefore(option, next || null);
 }
 
 function hostnameLabel(url) {
@@ -155,75 +482,85 @@ function hostnameLabel(url) {
   }
 }
 
-// A handful of rdfs:comment values are typed ^^rdf:HTML and embed their own
-// <a> tags (e.g. linking out to a UniProt category page). row.exampleLink
-// itself is an <a> to this example's own page, and a real <a> can't be
-// nested inside another <a> — the browser would just close the outer one
-// early, breaking its click area. So: plain comments still fill the whole
-// link as before, but an HTML comment with a link of its own is shown as
-// rendered HTML text, with a separate small link through to the example.
-function setDescription(row, commentHtml) {
-  if (/<a[\s>]/i.test(commentHtml)) {
+function setDescription(row, commentText, isHtml) {
+  if (isHtml && /<a[\s>]/i.test(commentText)) {
     const exampleUrl = row.exampleLink.getAttribute('href');
     const span = document.createElement('span');
-    span.innerHTML = commentHtml;
+    span.innerHTML = commentText;
     const viewLink = document.createElement('a');
     viewLink.className = 'examples-table__view-link';
     viewLink.href = exampleUrl;
     viewLink.textContent = 'View example →';
     row.exampleLink.replaceWith(span, viewLink);
+  } else if (isHtml) {
+    row.exampleLink.innerHTML = commentText;
   } else {
-    row.exampleLink.innerHTML = commentHtml;
+    row.exampleLink.textContent = commentText;
   }
 }
 
-function populateRow(row, keywordFilter, federatedFilter, onUpdate) {
-  return fetchMetadata(row.ttlUrl)
-    .then((meta) => {
-      if (meta.comment) {
-        setDescription(row, meta.comment);
-      }
-      row.keywords = meta.keywords;
-      row.federatesWith = meta.federatesWith;
+function applyRowMeta(row, meta, keywordSet, fedSet) {
+  if (!meta) {
+    row.keywordsTd.textContent = '—';
+    row.federatedTd.textContent = 'Unavailable';
+    row.federatesWith = null;
+    return;
+  }
+  if (meta.comment) {
+    setDescription(row, meta.comment, meta.commentIsHtml);
+  }
+  row.keywords = meta.keywords;
+  row.federatesWith = meta.federatesWith;
 
-      row.keywordsTd.textContent = '';
-      if (meta.keywords.length) {
-        meta.keywords.forEach((kw) => {
-          const span = document.createElement('span');
-          span.className = 'keyword';
-          span.textContent = kw;
-          row.keywordsTd.appendChild(span);
-          addOptionSorted(keywordFilter, kw, kw, null, true);
-        });
-      } else {
-        row.keywordsTd.textContent = '—';
-      }
+  row.keywordsTd.textContent = '';
+  if (meta.keywords.length) {
+    const frag = document.createDocumentFragment();
+    meta.keywords.forEach((kw) => {
+      const span = document.createElement('span');
+      span.className = 'keyword';
+      span.textContent = kw;
+      frag.appendChild(span);
+      keywordSet.add(kw);
+    });
+    row.keywordsTd.appendChild(frag);
+  } else {
+    row.keywordsTd.textContent = '—';
+  }
 
-      const federated = meta.federatesWith.length > 0;
-      row.federatedTd.textContent = federated ? 'Yes' : 'No';
-      row.federatedTd.className = federated ? 'federated-yes' : 'federated-no';
-      if (federated) {
-        let group = federatedFilter.querySelector('optgroup');
-        if (!group) {
-          group = document.createElement('optgroup');
-          group.label = 'Federated with…';
-          federatedFilter.appendChild(group);
-        }
-        meta.federatesWith.forEach((target) => {
-          addOptionSorted(federatedFilter, target, hostnameLabel(target), group);
-        });
-      }
-    })
-    .catch(() => {
-      row.keywordsTd.textContent = '—';
-      row.federatedTd.textContent = '—';
-    })
-    .finally(onUpdate);
+  const federated = meta.federatesWith.length > 0;
+  row.federatedTd.textContent = federated ? 'Yes' : 'No';
+  row.federatedTd.className = federated ? 'federated-yes' : 'federated-no';
+  if (federated) {
+    meta.federatesWith.forEach((target) => fedSet.add(target));
+  }
 }
 
-// Pagination + filtering for the examples table: filters (keyword,
-// federated) narrow which rows count towards pagination, and one
-// pagination control renders above the table and one below, kept in sync.
+function populateFilters(keywordFilter, federatedFilter, keywordSet, fedSet) {
+  const kwFrag = document.createDocumentFragment();
+  Array.from(keywordSet).sort((a, b) => a.localeCompare(b)).forEach((kw) => {
+    const opt = document.createElement('option');
+    opt.value = kw;
+    opt.textContent = kw;
+    kwFrag.appendChild(opt);
+  });
+  keywordFilter.appendChild(kwFrag);
+
+  if (fedSet.size > 0) {
+    const group = document.createElement('optgroup');
+    group.label = 'Federated with…';
+    Array.from(fedSet)
+      .map((url) => ({ url, label: hostnameLabel(url) }))
+      .sort((a, b) => a.label.localeCompare(b.label))
+      .forEach((item) => {
+        const opt = document.createElement('option');
+        opt.value = item.url;
+        opt.textContent = item.label;
+        group.appendChild(opt);
+      });
+    federatedFilter.appendChild(group);
+  }
+}
+
 function createTableController(table, rows) {
   let filteredRows = rows.slice();
   let currentPage = 0;
@@ -261,9 +598,7 @@ function createTableController(table, rows) {
     [navTop, navBottom].forEach((nav) => {
       nav.hidden = !showNav;
       nav.textContent = '';
-      if (!showNav) {
-        return;
-      }
+      if (!showNav) return;
 
       const prevBtn = makeButton('← Prev', () => goToPage(currentPage - 1));
       prevBtn.disabled = currentPage === 0;
@@ -302,13 +637,6 @@ function createTableController(table, rows) {
     render();
   }
 
-  function refreshFilter() {
-    // Same predicate, but the underlying data (row.keywords/federatesWith)
-    // may have changed since a row just finished loading.
-    filteredRows = rows.filter(matchesFilter);
-    render();
-  }
-
   render();
 
   return {
@@ -316,7 +644,10 @@ function createTableController(table, rows) {
       matchesFilter = predicate;
       applyFilter();
     },
-    refresh: refreshFilter
+    refresh() {
+      filteredRows = rows.filter(matchesFilter);
+      render();
+    }
   };
 }
 
@@ -327,6 +658,9 @@ function wireFilters(controller, keywordFilter, federatedFilter) {
       return false;
     }
     const federation = federatedFilter.value;
+    if (federation && row.federatesWith === null) {
+      return false;
+    }
     if (federation === 'federated' && row.federatesWith.length === 0) {
       return false;
     }
@@ -349,32 +683,61 @@ function wireFilters(controller, keywordFilter, federatedFilter) {
 
 document.addEventListener('DOMContentLoaded', () => {
   const lists = document.querySelectorAll('.site-main__inner > ul');
+  const tables = [];
   Array.prototype.forEach.call(lists, (list) => {
     const built = buildTable(list);
-    if (!built) {
-      return;
-    }
-
-    const controller = createTableController(built.table, built.rows);
-    const notifyDataChanged = wireFilters(controller, built.keywordFilter, built.federatedFilter);
-
-    // Batch re-filtering: many rows resolve close together, so coalesce
-    // the resulting re-renders instead of doing one per row.
-    let refreshScheduled = false;
-    function scheduleRefresh() {
-      if (refreshScheduled) {
-        return;
-      }
-      refreshScheduled = true;
-      setTimeout(() => {
-        refreshScheduled = false;
-        notifyDataChanged();
-      }, 100);
-    }
-
-    built.rows.forEach((row) => populateRow(row, built.keywordFilter, built.federatedFilter, scheduleRefresh));
+    if (built) tables.push(built);
   });
-});
+  if (!tables.length) {
+    return;
+  }
 
+  const controllers = tables.map((built) => {
+    const controller = createTableController(built.table, built.rows);
+    const refresh = wireFilters(controller, built.keywordFilter, built.federatedFilter);
+    return { built, refresh };
+  });
+
+  fetch(ALL_TTL_URL)
+    .then((res) => {
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      return res.text();
+    })
+    .then((ttlText) => {
+      const catalog = parseCatalogTurtle(ttlText);
+      controllers.forEach(({ built, refresh }) => {
+        const kwSet = new Set();
+        const fedSet = new Set();
+        built.rows.forEach((row) => {
+          applyRowMeta(row, catalog.get(row.key) || null, kwSet, fedSet);
+        });
+        populateFilters(built.keywordFilter, built.federatedFilter, kwSet, fedSet);
+        refresh();
+      });
+    })
+    .catch(() => {
+      controllers.forEach(({ built, refresh }) => {
+        const kwSet = new Set();
+        const fedSet = new Set();
+        Promise.all(
+          built.rows.map((row) =>
+            fetch(row.ttlUrl)
+              .then((r) => {
+                if (!r.ok) throw new Error('HTTP ' + r.status);
+                return r.text();
+              })
+              .then((txt) => {
+                const map = parseCatalogTurtle(txt);
+                applyRowMeta(row, map.get(row.key) || null, kwSet, fedSet);
+              })
+              .catch(() => applyRowMeta(row, null, kwSet, fedSet))
+          )
+        ).then(() => {
+          populateFilters(built.keywordFilter, built.federatedFilter, kwSet, fedSet);
+          refresh();
+        });
+      });
+    });
+});
 })();
 </script>
